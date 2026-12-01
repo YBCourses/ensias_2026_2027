@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ENSIAS 2026–2027 · Cours</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="assets/theme.css">
+<style>
+  body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font); font-size: 17px; line-height: 1.5; }
+  .wrap { width: 100%; max-width: 1180px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); box-sizing: border-box; }
+  header.top { background: var(--cover-bg); color: var(--cover-fg); }
+  header.top .wrap { padding-block: 40px 0; display: grid; gap: 12px; }
+  .plate { background: #fff; border-radius: 12px; padding: 8px 16px; display: inline-flex; align-items: center; gap: 16px; justify-self: start; box-shadow: 0 8px 24px rgba(0,0,0,.25); }
+  .plate img { height: 52px; width: auto; display: block; }
+  .eyebrow { font-weight: 700; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--cover-accent); }
+  h1 { margin: 0; font-size: clamp(30px, 5vw, 52px); line-height: 1.08; font-weight: 800; text-wrap: balance; }
+  .meta { opacity: .88; font-size: 16px; }
+  .tabs { display: flex; gap: 6px; margin-top: 22px; flex-wrap: wrap; }
+  .tab { font: 700 16px var(--font); padding: 12px 22px; border: 0; border-radius: 12px 12px 0 0; cursor: pointer; background: rgba(255,255,255,.12); color: var(--cover-fg); }
+  .tab[aria-selected="true"] { background: var(--bg); color: var(--head); }
+  .tab[aria-disabled="true"] { opacity: .45; cursor: not-allowed; }
+  .tab small { font-weight: 600; font-size: 12px; margin-left: 8px; letter-spacing: .04em; }
+  main .wrap { padding-block: 32px 56px; }
+  .panel h2 { margin: 0 0 6px; font-size: 26px; color: var(--head); }
+  .panel p { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+  .grid { display: grid; gap: 18px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 22px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .card.soon { background: transparent; border-style: dashed; }
+  .num { font: 800 15px var(--font); color: var(--accent); letter-spacing: .1em; text-transform: uppercase; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .card h3 { margin: 0; font-size: 21px; line-height: 1.25; color: var(--head); }
+  .card p { margin: 0; color: var(--muted); font-size: 15.5px; }
+  .dur { font-size: 14px; color: var(--muted); }
+  .pill { display: inline-block; padding: 2px 12px; border-radius: 99px; font-size: 12.5px; font-weight: 700; text-transform: none; letter-spacing: .04em; }
+  .pill.ok { background: var(--ok-soft); color: var(--ok); }
+  .pill.soon { background: var(--surface-2); color: var(--muted); }
+  .actions { margin-top: auto; padding-top: 6px; }
+  .btn { display: inline-flex; text-decoration: none; border-radius: 10px; padding: 10px 16px; font: 700 15px var(--font); border: 1px solid var(--accent); background: var(--accent); color: #fff; }
+  .btn.plain { background: var(--surface); color: var(--fg); border-color: var(--line); margin-left: 8px; }
+  .toolbar { display: flex; justify-content: flex-end; }
+  .tbtn { border: 1px solid var(--line); background: var(--surface); color: var(--fg); border-radius: 8px; padding: 6px 14px; font: 600 14px var(--font); cursor: pointer; }
+  a:focus-visible, button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="plate"><img src="assets/logo-ensias.png" alt="ENSIAS"><img src="assets/logo-um5.png" alt="Université Mohammed V de Rabat"></div>
+    <div class="eyebrow" id="ecole"></div>
+    <h1>Cours 2026–2027</h1>
+    <div class="meta" id="ens"></div>
+    <div class="tabs" role="tablist" id="tabs"></div>
+  </div>
+</header>
+<main><div class="wrap">
+  <div class="toolbar"><button class="tbtn" id="theme" type="button">Thème clair / sombre</button></div>
+  <section class="panel" id="panel" role="tabpanel"></section>
+</div></main>
+<script src="assets/courses.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
+  $('ecole').textContent = ECOLE.nom + ' · ' + ECOLE.annee; $('ens').textContent = 'Enseignant : ' + ECOLE.enseignant;
+  var tabs = $('tabs'), panel = $('panel');
+  function loadCourse(o) {
+    panel.innerHTML = ''; panel.appendChild(el('h2', null, o.titre)); panel.appendChild(el('p', null, o.resume));
+    var g = el('div', 'grid'); panel.appendChild(g);
+    var s = document.createElement('script'); s.src = o.dossier + 'assets/course.js';
+    s.onload = function () {
+      var C = window.COURSE; panel.querySelector('p').textContent = C.module;
+      C.seances.forEach(function (x) {
+        var ok = x.statut === 'disponible', c = el('article', 'card' + (ok ? '' : ' soon')), n = el('div', 'num');
+        n.append(el('span', null, 'Séance ' + x.n), el('span', 'pill ' + (ok ? 'ok' : 'soon'), ok ? 'Disponible' : 'À venir'));
+        c.append(n, el('h3', null, x.titre)); if (x.resume) c.appendChild(el('p', null, x.resume)); c.appendChild(el('div', 'dur', x.duree));
+        if (x.diaporama) { var a = el('div', 'actions'), b = el('a', 'btn', 'Ouvrir le diaporama'); b.href = o.dossier + x.diaporama; a.appendChild(b); c.appendChild(a); }
+        g.appendChild(c);
+      });
+      var all = el('div', 'actions'); all.style.marginTop = '24px'; var l = el('a', 'btn plain', 'Page du cours'); l.href = o.dossier; l.style.marginLeft = '0'; all.appendChild(l); panel.appendChild(all);
+    };
+    s.onerror = function () { g.appendChild(el('div', 'card soon', 'Ce cours n’est pas encore disponible.')); };
+    document.head.appendChild(s);
+  }
+  function select(o, b) {
+    [].forEach.call(tabs.children, function (t) { t.setAttribute('aria-selected', t === b ? 'true' : 'false'); });
+    try { location.hash = o.id; } catch (e) {}
+    loadCourse(o);
+  }
+  var first = null;
+  ONGLETS.forEach(function (o) {
+    var ok = o.statut === 'disponible', b = el('button', 'tab', o.court); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', 'false');
+    if (!ok) { b.setAttribute('aria-disabled', 'true'); b.appendChild(el('small', null, 'bientôt')); } else b.addEventListener('click', function () { select(o, b); });
+    tabs.appendChild(b); if (ok && (!first || location.hash === '#' + o.id)) first = [o, b];
+  });
+  if (first) select(first[0], first[1]);
+  $('theme').addEventListener('click', function () {
+    var r = document.documentElement, dark = r.getAttribute('data-theme') === 'dark' || (!r.getAttribute('data-theme') && matchMedia('(prefers-color-scheme: dark)').matches), nt = dark ? 'light' : 'dark';
+    r.setAttribute('data-theme', nt); try { localStorage.setItem('ensias-theme', nt); } catch (e) {}
+  });
+  try { var t0 = localStorage.getItem('ensias-theme'); if (t0) document.documentElement.setAttribute('data-theme', t0); } catch (e) {}
+})();
+</script>
+</body>
+</html>

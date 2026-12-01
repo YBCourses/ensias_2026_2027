@@ -1,0 +1,1237 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Séance 1 · Du registre au signal</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Source+Serif+4:wght@600;700&display=swap">
+<link rel="stylesheet" href="../assets/theme.css">
+<link rel="stylesheet" href="../assets/deck.css">
+<link rel="stylesheet" href="../assets/emb.css">
+<link rel="stylesheet" href="../assets/emb2.css">
+<link rel="stylesheet" href="../assets/emb3.css">
+<link rel="stylesheet" href="../assets/scene.css">
+<link rel="stylesheet" href="../assets/scene2.css">
+</head>
+<body>
+<div id="viewport">
+<div id="stage">
+<div id="bar"></div>
+<header id="head">
+  <div class="brand"><img class="logo" src="../assets/logo-ensias.png" alt="ENSIAS"><img class="logo" src="../assets/logo-um5.png" alt="Université Mohammed V de Rabat"><span class="sep"></span><span class="course">Programmation et interfaces des systèmes embarqués</span></div>
+  <div id="chip"></div>
+</header>
+
+
+
+<section class="slide cover">
+  <div class="plate pair"><img src="../assets/logo-ensias.png" alt="ENSIAS"><span class="vs"></span><img src="../assets/logo-um5.png" alt="Université Mohammed V de Rabat"></div>
+  <div class="eyebrow">Séance 1 · Du registre au signal</div>
+  <h1>Du registre au signal</h1>
+  <div class="sub2">Du registre au signal : séance 1</div>
+  <div class="who"><b>Prof. Yassine Ben-Aboud</b><br><span>→ avance l’animation, ← recule · G : glossaire</span></div>
+  <aside class="notes">Une diapositive = une idée. L’animation introduit les concepts un à un : chaque clic (flèche droite) avance la scène, la flèche gauche la fait reculer. Les petits points en haut à droite indiquent l’étape. G ouvre le glossaire.</aside>
+</section>
+
+<section class="slide" data-scene="8" data-hook="board" data-ch="R" data-chname="Rappel : notre carte">
+  <h2 class="title">Notre carte, pièce par pièce</h2>
+  <div class="sc-stage">
+    <div data-build="board"></div>
+    <div class="sc-cap">
+      <div data-at="0" data-until="0">La <span class="term" data-k="bluepill">Blue Pill</span> : une petite carte bon marché. Au centre, la puce, un <span class="term" data-k="micro">microcontrôleur</span>. Autour, des <span class="term" data-k="broche">broches</span> pour brancher LED, boutons et capteurs.</div>
+      <div data-at="1" data-until="1">Un microcontrôleur réunit tout dans un seul composant : <b>un ordinateur complet</b>. Remplissons la puce pièce par pièce.</div>
+      <div data-at="2" data-until="2">Le <span class="term" data-k="coeur">cœur</span> <span class="term" data-k="cortexm3">Cortex-M3</span> exécute les instructions du programme <b>une par une</b>, 72 millions de <span class="term" data-k="cycle">cycles</span> par seconde.</div>
+      <div data-at="3" data-until="3"><span class="term" data-k="flash">Flash</span> : le programme, il <b>reste</b> quand on coupe le courant. <span class="term" data-k="sram">SRAM</span> : les variables, elle <b>s’efface</b> à l’arrêt. Un livre de recettes, et un plan de travail.</div>
+      <div data-at="4" data-until="4">Le <span class="term" data-k="bus">bus</span> : la route entre le cœur et le reste. Les mémoires et les circuits y sont <b>tous</b> branchés.</div>
+      <div data-at="5" data-until="5">Les <span class="term" data-k="peripherique">périphériques</span> : <b>GPIO</b> (broches numériques), <b>timers</b> (compter le temps), <b>UART</b> (communiquer), <b>ADC</b> (mesurer). Le cœur les commande, il ne les remplace pas.</div>
+      <div data-at="6" data-until="6">Chaque périphérique est relié à des broches. Leur nom : <b>P</b> + la lettre du port + le numéro. <span class="term" data-k="pc13">PC13</span> : port C, broche 13.</div>
+      <div data-at="7" data-until="7">Au bout des broches : la <b>LED de la carte</b> (PC13), un <b>bouton</b> (PA0) et une <b>LED réglable</b> (PA6).</div>
+      <div data-at="8">Pour allumer la LED : le cœur agit sur le GPIO par le bus, et le GPIO impose un niveau sur PC13. <b>Comment le cœur parle-t-il à un périphérique ?</b></div>
+    </div>
+  </div>
+  <aside class="notes">Une seule diapositive, huit clics. Clic 1 : la carte rétrécit en vignette et la puce s’ouvre. Clics 2 à 7 : cœur, mémoires, bus, périphériques, broches, monde extérieur. Clic 8 : le chemin de l’ordre s’anime en rouge. À chaque clic, dire la phrase affichée en bas.</aside>
+</section>
+
+<section class="slide" data-ch="R" data-chname="Rappel : notre carte">
+  <h2 class="title">Question de contrôle</h2>
+  <div id="qR" style="max-width:1560px"></div>
+</section>
+
+<section class="slide divider" data-n="1">
+  <div class="plate pair"><img src="../assets/logo-ensias.png" alt="ENSIAS"><span class="vs"></span><img src="../assets/logo-um5.png" alt="Université Mohammed V de Rabat"></div>
+  <div class="big">1</div>
+  <div class="eyebrow">Chapitre 1 · 30 min</div>
+  <h2>Parler à un périphérique</h2>
+  <div class="q">Pour commander la LED, le cœur doit envoyer un ordre à un circuit. <b>Comment adresse-t-on un ordre à un circuit ?</b></div>
+</section>
+
+<section class="slide" data-scene="4" data-build-host data-ch="1" data-chname="Parler à un périphérique">
+  <h2 class="title">Pour parler à une case, il faut son adresse</h2>
+  <div class="sc-stage">
+    <div data-build="houses"></div>
+    <div class="sc-cap">
+      <div data-at="0" data-until="0">La mémoire est comme une <b>longue rue de cases</b>.</div>
+      <div data-at="1" data-until="1">Chaque case a un numéro : son <span class="term" data-k="adresse">adresse</span>.</div>
+      <div data-at="2" data-until="2">Chaque case contient <b>un octet</b> (<span class="term" data-k="octet">octet</span> : 8 bits).</div>
+      <div data-at="3" data-until="3"><b>Lire</b> : le cœur donne l’adresse, la case répond avec son contenu.</div>
+      <div data-at="4"><b>Écrire</b> : le cœur donne l’adresse et la valeur, la case est modifiée.</div>
+    </div>
+  </div>
+  <aside class="notes">Cinq étapes. Les valeurs sont le mot « Hello A » en code ASCII (0x48, 0x65…). Étape 3 : le cœur lit la case 0x2000 0003. Étape 4 : il écrit 0x7F dans la case 0x2000 0005, dont le contenu change à l’écran.</aside>
+</section>
+
+<section class="slide" data-scene="2" data-ch="1" data-chname="Parler à un périphérique">
+  <h2 class="title">Le bit, l’octet, le mot</h2>
+  <div class="sc-stage">
+    <div data-build="bits"></div>
+    <div class="sc-cap" style="min-height:110px">
+      <div data-at="0" data-until="0"><span class="term" data-k="bit">Bit</span> : un interrupteur qui vaut <b>0</b> (éteint) ou <b>1</b> (allumé).</div>
+      <div data-at="1" data-until="1">Huit bits forment un <b>octet</b> : c’est une case de la mémoire.</div>
+      <div data-at="2">Quatre octets forment un <span class="term" data-k="mot">mot</span> de 32 bits : c’est la taille d’un <b>registre</b>.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-scene="1" data-ch="1" data-chname="Parler à un périphérique">
+  <h2 class="title">Les 16 chiffres hexadécimaux</h2>
+  <p class="sub">Un chiffre remplace 4 bits : de 0 à 9, puis A à F (10 à 15).</p>
+  <div class="sc-stage"><div data-build="hexgrid"></div></div>
+  <div class="def" data-at="1" data-t="Vocabulaire"><span class="term" data-k="hexa">Hexadécimal</span> : on l’écrit avec le préfixe <b class="mono">0x</b>. Un chiffre = 4 bits = un <span class="term" data-k="quartet">quartet</span>.</div>
+</section>
+
+<section class="slide" data-scene="4" data-hook="hex" data-ch="1" data-chname="Parler à un périphérique">
+  <h2 class="title">Lire <span class="mono" style="font-family:var(--mono)">0x00002000</span></h2>
+  <div class="sc-stage">
+    <div data-build="hex"></div>
+    <div class="sc-cap" style="min-height:130px">
+      <div data-at="0" data-until="0">32 bits : trop long à écrire et à lire. On va les <b>regrouper</b>.</div>
+      <div data-at="1" data-until="1">On les regroupe par <b>quartets</b> de 4 bits : 8 quartets, numérotés <b>de droite à gauche</b> à partir de 0.</div>
+      <div data-at="2" data-until="2">Chaque quartet s’écrit avec <b>un chiffre hexadécimal</b> : <span class="mono">0000 → 0</span>, <span class="mono">0010 → 2</span>…</div>
+      <div data-at="3" data-until="3">Le quartet n° 3 : poids <b>8, 4, 2, 1</b>. Le seul bit à 1 pèse 2 : le chiffre est <b>2</b>.</div>
+      <div data-at="4">Le nombre se lit <b class="mono">0x00002000</b>. Le bit à 1 a pour numéro <b class="mono">4 × 3 + 1 = 13</b>.</div>
+    </div>
+  </div>
+  <aside class="notes">Quatre clics : regrouper en quartets (l’écart entre quartets s’ouvre), faire apparaître les chiffres, isoler le quartet 3 avec ses poids 8-4-2-1, enfin calculer le numéro du bit. Le bit 13 pulse à la dernière étape.</aside>
+</section>
+
+<section class="slide" data-ch="1" data-chname="Parler à un périphérique">
+  <h2 class="title">Question éclair</h2>
+  <div id="qHex" style="max-width:1560px"></div>
+</section>
+
+<section class="slide" data-scene="5" data-ch="1" data-chname="Parler à un périphérique">
+  <h2 class="title">La carte mémoire</h2>
+  <div class="sc-stage">
+    <div data-build="zones"></div>
+    <div class="sc-cap" style="min-height:130px">
+      <div data-at="0" data-until="0">Toute la mémoire partage <b>un seul espace d’adresses</b>.</div>
+      <div data-at="1" data-until="1">Un quartier pour le programme : la <span class="term" data-k="flash">Flash</span>, à partir de <b class="mono">0x0800 0000</b>.</div>
+      <div data-at="2" data-until="2">Un quartier pour les variables : la <span class="term" data-k="sram">SRAM</span>, à partir de <b class="mono">0x2000 0000</b>.</div>
+      <div data-at="3" data-until="3">Un quartier spécial : les <b>périphériques</b>. Ici, <b>écrire agit sur le matériel</b> : ces cases sont des <span class="term" data-k="registre">registres</span>.</div>
+      <div data-at="4" data-until="4">Et tout en haut, les registres du cœur lui-même.</div>
+      <div data-at="5">Pour parler à l’un ou à l’autre, le cœur fait la même chose : <b>donner une adresse</b>.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-scene="5" data-ch="1" data-chname="Parler à un périphérique">
+  <h2 class="title">Un périphérique, c’est un tableau de commande</h2>
+  <div class="sc-stage">
+    <div data-build="panel"></div>
+    <div class="sc-cap" style="min-height:150px">
+      <div data-at="0" data-until="0">Un <span class="term" data-k="peripherique">périphérique</span> (ici le port C, <span class="term" data-k="gpio">GPIO</span>) est comme une <b>machine</b> : on la commande depuis un tableau de commande.</div>
+      <div data-at="1" data-until="1">Chaque bouton de ce tableau est un <span class="term" data-k="registre">registre</span>. Celui-ci en a quatre : <b>CRL, CRH, IDR, ODR</b>. Que veulent dire ces noms ?</div>
+      <div data-at="2" data-until="2"><span class="term" data-k="crl">CRL et CRH</span> (<i>Control Register Low / High</i>) : les boutons de <b>réglage</b>. On y choisit comment chaque broche se comporte (entrée ? sortie ?). CRL règle les broches 0 à 7, CRH les broches 8 à 15.</div>
+      <div data-at="3" data-until="3"><span class="term" data-k="idr">IDR</span> (<i>Input Data Register</i>) : on y <b>lit</b> le niveau des broches. <span class="term" data-k="odr">ODR</span> (<i>Output Data Register</i>) : on y <b>écrit</b> le niveau que l’on veut sur les broches.</div>
+      <div data-at="4" data-until="4">Chaque registre est branché sur <b>une case de la mémoire</b>. Écrire dans la case, c’est <b>tourner le bouton</b>.</div>
+      <div data-at="5">Reste une question : <b>à quelle adresse se trouve chaque case ?</b> C’est ce que l’on va calculer.</div>
+    </div>
+  </div>
+  <aside class="notes">Les quatre noms sont des abréviations anglaises. Les retenir par leur rôle : réglage (CRL, CRH), lecture (IDR), écriture (ODR). Ils servent dans tout le reste de la séance.</aside>
+</section>
+
+<section class="slide" data-scene="4" data-ch="1" data-chname="Parler à un périphérique">
+  <h2 class="title">Un registre : base + décalage</h2>
+  <div class="sc-stage">
+    <div data-build="regs"></div>
+    <div class="sc-cap" style="min-height:120px;margin-top:10px">
+      <div data-at="0" data-until="0">Chaque périphérique occupe un petit bloc de registres. Son <b>adresse de base</b> est celle de sa première case.</div>
+      <div data-at="1" data-until="1">Dans le bloc de GPIOC : des registres, chacun à un <b>décalage</b> fixe depuis le début du bloc.</div>
+      <div data-at="2" data-until="2"><b>Adresse d’un registre = base + décalage.</b> Pour ODR : <span class="mono">0x4001 1000 + 0x0C</span>.</div>
+      <div data-at="3" data-until="3">ODR a 32 bits : un bit par broche. Le <b>bit 13</b> commande <b>PC13</b>. La broche est à 0 V.</div>
+      <div data-at="4">On écrit <b>1</b> dans le bit 13 : la broche PC13 passe à <b>3,3 V</b>.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-ch="1" data-chname="Parler à un périphérique">
+  <h2 class="title">À vous : écrire dans un registre</h2>
+  <div class="obj">
+    <div class="panel"><span class="tag">Objectif</span><div>Voir l’ordre du cœur arriver dans le registre ODR et agir sur la broche.</div></div>
+    <div class="panel"><span class="tag">À observer</span><div>Le <b>point</b> qui voyage du cœur vers le registre, le <b>bit 13</b> et le niveau de la broche PC13.</div></div>
+    <div class="panel"><span class="tag">À essayer</span><div><b>Prédisez</b> : que devient la broche quand on écrit <span class="mono">0x00002000</span> ? Et avec <span class="mono">0x00000000</span> ?</div></div>
+  </div>
+  <div id="sim-reg1" class="step gate"></div>
+</section>
+
+<section class="slide" data-scene="3" data-ch="1" data-chname="Parler à un périphérique">
+  <h2 class="title">Où trouver ces adresses ? Dans le manuel</h2>
+  <div class="split" style="grid-template-columns: 5fr 7fr; align-items:start">
+    <div class="col" style="gap:18px">
+      <div class="panel" data-at="1"><span class="tag">Étape 1</span>Chercher la <b>base</b> du périphérique.</div>
+      <div class="panel" data-at="2"><span class="tag">Étape 2</span>Chercher le <b>décalage</b> du registre.</div>
+      <div class="panel" data-at="3"><span class="tag">Étape 3</span><b>Additionner.</b></div>
+    </div>
+    <table class="tbl" style="font-size:32px;align-self:start">
+      <tr><th>Registre</th><th>Base</th><th>+ Décalage</th><th>= Adresse</th></tr>
+      <tr data-at="3"><td class="mono">GPIOC_ODR</td><td class="mono">0x4001 1000</td><td class="mono">0x0C</td><td class="mono acc">0x4001 100C</td></tr>
+      <tr data-at="3"><td class="mono">RCC_APB2ENR</td><td class="mono">0x4002 1000</td><td class="mono">0x18</td><td class="mono acc">0x4002 1018</td></tr>
+      <tr data-at="3"><td class="mono">TIM2_PSC</td><td class="mono">0x4000 0000</td><td class="mono">0x28</td><td class="mono acc">0x4000 0028</td></tr>
+    </table>
+  </div>
+  <div class="keep" data-at="3">Inutile de les apprendre par cœur : le manuel de référence du STM32F103 (RM0008) donne bases et décalages.</div>
+</section>
+
+<section class="slide" data-scene="3" data-ch="1" data-chname="Parler à un périphérique">
+  <h2 class="title">Dans le manuel : trouver base et décalage</h2>
+  <div class="sc-stage">
+    <div class="man-wrap"><div class="man" data-at="0" data-until="1">
+      <div class="mh"><span>Table 3. Register boundary addresses (extrait)</span><span>RM0008</span></div>
+      <table>
+        <tr><th>Boundary address</th><th>Peripheral</th></tr>
+        <tr data-hot="0"><td class="m">0x4002 1000 - 0x4002 13FF</td><td>Reset and clock control (RCC)</td></tr>
+        <tr><td class="m">0x4001 1400 - 0x4001 17FF</td><td>GPIO Port D</td></tr>
+        <tr data-hot="1"><td class="m">0x4001 1000 - 0x4001 13FF</td><td>GPIO Port C</td></tr>
+        <tr><td class="m">0x4001 0C00 - 0x4001 0FFF</td><td>GPIO Port B</td></tr>
+        <tr><td class="m">0x4001 0800 - 0x4001 0BFF</td><td>GPIO Port A</td></tr>
+        <tr><td class="m">0x4000 0400 - 0x4000 07FF</td><td>TIM3 timer</td></tr>
+        <tr><td class="m">0x4000 0000 - 0x4000 03FF</td><td>TIM2 timer</td></tr>
+      </table>
+      <div class="stamp">extrait reconstitué</div>
+    </div>
+    <div class="man" data-at="2" data-until="3">
+      <div class="mh"><span>8.2.4 Port output data register (GPIOx_ODR)</span><span>RM0008</span></div>
+      <div>Address offset: <span class="off" data-hot="3">0x0C</span> &nbsp;·&nbsp; Reset value: 0x0000 0000</div>
+      <div class="bits32"><div class="res">31:16 &nbsp; Reserved</div><div class="odr">15:0 &nbsp; ODRy : Port output data (y = 0 .. 15)</div></div>
+      <div>Ces bits peuvent être lus et écrits par le logiciel. <i>(Bit y = niveau voulu sur la broche y.)</i></div>
+      <div class="stamp">extrait reconstitué</div>
+    </div>
+    </div>
+    <div class="sc-cap" style="min-height:150px;margin-top:20px">
+      <div data-at="0" data-until="0">Le manuel de référence contient d’abord un <b>tableau des adresses de base</b>, une ligne par périphérique. Pour le RCC : <b class="mono">0x4002 1000</b>.</div>
+      <div data-at="1" data-until="1">Pour le port C : <b class="mono">0x4001 1000</b>. C’est la <b>première adresse</b> de son bloc de registres.</div>
+      <div data-at="2" data-until="2">Puis, <b>pour chaque périphérique, une fiche par registre</b> : son nom, ses bits, ce que chacun commande. Ici, ODR.</div>
+      <div data-at="3">La ligne <b>Address offset</b> donne le décalage : <b class="mono">0x0C</b>. Donc ODR = 0x4001 1000 + 0x0C = <b class="mono">0x4001 100C</b>. Les bits 15 à 0 : <b>un bit par broche</b>.</div>
+    </div>
+  </div>
+  <aside class="notes">Ces deux encadrés reproduisent la forme des pages du RM0008 (extraits reconstitués, non copiés). Montrer ensuite le vrai PDF en séance de TP : même tableau, même fiche de registre. Les numéros de section peuvent varier selon la version du manuel.</aside>
+</section>
+
+<section class="slide" data-scene="4" data-ch="1" data-chname="Parler à un périphérique">
+  <h2 class="title">Ce que nous savons maintenant</h2>
+  <ul class="rec">
+    <li data-at="1">Chaque case de la mémoire a une <b>adresse</b>.</li>
+    <li data-at="2">Les <b>périphériques</b> se commandent par des <b>registres</b> : des cases spéciales, reliées au matériel.</li>
+    <li data-at="3">L’adresse d’un registre = <b>base du périphérique + décalage</b>.</li>
+    <li data-at="4">On lit les adresses en <b>hexadécimal</b>, un chiffre pour 4 bits.</li>
+  </ul>
+</section>
+
+<section class="slide" data-ch="1" data-chname="Parler à un périphérique">
+  <h2 class="title">Question 1</h2>
+  <div id="q1" style="max-width:1560px"></div>
+</section>
+
+<section class="slide divider" data-n="2">
+  <div class="plate pair"><img src="../assets/logo-ensias.png" alt="ENSIAS"><span class="vs"></span><img src="../assets/logo-um5.png" alt="Université Mohammed V de Rabat"></div>
+  <div class="big">2</div>
+  <div class="eyebrow">Chapitre 2 · 40 min</div>
+  <h2>Commander un registre en C</h2>
+  <div class="q">On connaît l’adresse du registre ODR : <b class="mono">0x4001 100C</b>. <b>Comment écrire dedans depuis un programme en C ?</b></div>
+</section>
+
+<section class="slide" data-scene="3" data-ch="2" data-chname="Commander un registre en C">
+  <h2 class="title">Rappel : une variable est une case de la mémoire</h2>
+  <div class="sc-stage">
+    <div data-build="memview" data-cfg='{"code":[["uint32_t a = 5;",1],["uint32_t b = 7;",2],["a = 9;",3]],"cells":[{"a":"0x2000 0000","n":"a","at":1,"v":[[1,"5"],[3,"9"]]},{"a":"0x2000 0004","n":"b","at":2,"v":[[2,"7"]]},{"a":"0x2000 0008","n":"","at":99,"v":[]}],"hl":[{"c":0,"at":3,"until":3}]}'></div>
+    <div class="sc-cap" style="min-height:150px">
+      <div data-at="0" data-until="0">Un programme range ses données dans les <b>cases de la mémoire</b> vues au chapitre 1. Ici, la SRAM, à partir de l’adresse <b class="mono">0x2000 0000</b>. Chaque case a une <span class="term" data-k="adresse">adresse</span>.</div>
+      <div data-at="1" data-until="1">Déclarer une <span class="term" data-k="variable">variable</span> : le compilateur lui <b>réserve une case</b>. <span class="mono">uint32_t</span> est un entier de 32 bits (<span class="term" data-k="uint32">uint32_t</span>). La variable a un <b>nom</b> (pour nous), une <b>valeur</b> et une <b>adresse</b> (pour la machine).</div>
+      <div data-at="2" data-until="2">Une deuxième variable, une deuxième case. Un <span class="mono">uint32_t</span> occupe <b>4 octets</b> : les adresses voisines sont donc espacées de <b>4</b>.</div>
+      <div data-at="3"><span class="mono">a = 9;</span> change la <b>valeur</b> de la case. <b>L’adresse ne change jamais</b> tant que la variable existe.</div>
+    </div>
+  </div>
+  <aside class="notes">Rappel de la première partie du module (cours de Mme Tamou). Les trois mots à garder : nom, valeur, adresse. Les cases pointillées sont les cases libres.</aside>
+</section>
+
+<section class="slide" data-scene="3" data-ch="2" data-chname="Commander un registre en C">
+  <h2 class="title">Rappel : le pointeur, une variable qui contient une adresse</h2>
+  <div class="sc-stage">
+    <div data-build="memview" data-cfg='{"code":[["uint32_t a = 5;",0],["uint32_t *p;",1],["p = &a;",2],["*p = 9;",3]],"cells":[{"a":"0x2000 0000","n":"a","at":0,"v":[[0,"5"],[3,"9"]]},{"a":"0x2000 0004","n":"p","at":1,"v":[[1,"?"],[2,"0x20000000"]]}],"arrows":[{"f":1,"t":0,"at":2}],"hl":[{"c":0,"at":3,"until":3}]}'></div>
+    <div class="sc-cap" style="min-height:150px">
+      <div data-at="0" data-until="0">On repart de la variable <b>a</b>, de valeur 5, située à l’adresse <b class="mono">0x2000 0000</b>.</div>
+      <div data-at="1" data-until="1">Voici une variable d’un genre particulier. L’étoile de <span class="mono">uint32_t *p</span> dit : <b>p contiendra une adresse</b>, celle d’un uint32_t. C’est un <span class="term" data-k="pointeur">pointeur</span>. Il est encore vide.</div>
+      <div data-at="2" data-until="2"><span class="mono">&amp;a</span> se lit « <b>l’adresse de a</b> » : <b class="mono">0x2000 0000</b>. On la range dans p. La <b>flèche</b> dessine « p désigne a ».</div>
+      <div data-at="3"><span class="mono">*p</span> se lit « <b>la case désignée par p</b> ». Écrire <span class="mono">*p = 9;</span> modifie la case de <b>a</b>, sans jamais écrire le nom <b>a</b>.</div>
+    </div>
+  </div>
+  <aside class="notes">Image : un papier sur lequel on a écrit « casier n° 0x20000000 ». Le papier n’est pas le casier, mais il permet de le retrouver. La valeur de p est ce nombre. Le programme change a en passant par p.</aside>
+</section>
+
+<section class="slide" data-scene="8" data-ch="2" data-chname="Commander un registre en C">
+  <h2 class="title">Rappel : lire les notations sans se tromper</h2>
+  <p class="sub">On suppose <span class="mono">uint32_t a = 5;</span> à l’adresse 0x2000 0000, et <span class="mono">uint32_t *p = &amp;a;</span> à l’adresse 0x2000 0004.</p>
+  <table class="tbl" style="font-size:31px">
+    <tr data-at="1"><th>Expression</th><th>Se lit</th><th>Vaut</th></tr>
+    <tr data-at="1"><td class="mono">a</td><td>la valeur de a</td><td class="mono">5</td></tr>
+    <tr data-at="2"><td class="mono">&amp;a</td><td>l’adresse de a</td><td class="mono">0x2000 0000</td></tr>
+    <tr data-at="3"><td class="mono">p</td><td>la valeur de p, donc une adresse</td><td class="mono">0x2000 0000</td></tr>
+    <tr data-at="4"><td class="mono">*p</td><td>la valeur de la case désignée par p</td><td class="mono">5</td></tr>
+    <tr data-at="5"><td class="mono">&amp;p</td><td>l’adresse de p lui-même</td><td class="mono">0x2000 0004</td></tr>
+    <tr data-at="6"><td class="mono">*p = 9</td><td>écrit 9 dans la case désignée, donc dans a</td><td>a vaut 9</td></tr>
+  </table>
+  <div class="mv-over">
+  <div class="keep" data-at="7" data-until="7">L’étoile a <b>deux sens</b> : dans une déclaration (<span class="mono">uint32_t *p</span>) elle dit « p est un pointeur » ; devant une variable (<span class="mono">*p</span>) elle dit « va à la case ».</div>
+  <div class="keep" data-at="8">Les <b>registres du matériel</b> sont aussi des cases, avec une adresse. Un pointeur peut donc désigner <b>un registre</b> : c’est ce que nous allons faire.</div>
+  </div>
+  <aside class="notes">Faire lire chaque ligne à voix haute par les étudiants. L’erreur classique : confondre p (une adresse) et *p (une case). La dernière phrase fait le pont vers la diapositive suivante.</aside>
+</section>
+
+<section class="slide" data-ch="2" data-chname="Commander un registre en C">
+  <h2 class="title">Question éclair</h2>
+  <div id="qP" style="max-width:1560px"></div>
+</section>
+
+<section class="slide" data-scene="3" data-ch="2" data-chname="Commander un registre en C">
+  <h2 class="title">En C, une adresse devient un registre</h2>
+  <div class="cdx" data-build="codeexp">
+    <div class="cdx-code">
+      <div class="cl" data-at="0" data-until="0">0x4001100C</div>
+      <div class="cl" data-at="1" data-until="1">(uint32_t *) 0x4001100C</div>
+      <div class="cl" data-at="2" data-until="2">*(uint32_t *) 0x4001100C = 0x2000;</div>
+      <div class="cl" data-at="3">#define GPIOC_ODR (*(uint32_t *)0x4001100C)</div>
+      <div class="cl" data-at="3"> </div>
+      <div class="cl" data-at="3">GPIOC_ODR = 0x2000;</div>
+    </div>
+    <div class="cdx-exp">
+      <div class="cx" data-at="0" data-until="0">Pour le C, c’est <b>un simple nombre</b> : l’adresse du registre ODR. Il ne sait pas encore que c’est une case de 32 bits.</div>
+      <div class="cx" data-at="1" data-until="1"><code>uint32_t</code> est un entier de 32 bits (<span class="term" data-k="uint32">uint32_t</span>), la taille d’un registre. Avec l’étoile, on dit : « ce nombre est l’adresse d’un entier de 32 bits » : c’est un <span class="term" data-k="pointeur">pointeur</span>.</div>
+      <div class="cx" data-at="2" data-until="2">L’étoile placée <b>devant</b> signifie : « va à cette adresse ». On peut alors <b>y écrire</b> : ici, la valeur <code>0x2000</code>, soit le bit 13.</div>
+      <div class="cx" data-at="3">C’est illisible : on donne <b>un nom</b> à cette expression avec <code>#define</code>. On écrit ensuite <code>GPIOC_ODR = 0x2000;</code> comme pour une variable.<br><i>Version simplifiée : nous la corrigerons au chapitre 4.</i></div>
+    </div>
+  </div>
+  <aside class="notes">Quatre étapes. Rester sur le message : une adresse est un nombre ; le type avec l’étoile dit « c’est l’adresse d’un mot de 32 bits » ; l’étoile devant dit « va à cette adresse ». La macro n’est qu’un nom. Le mot volatile manque volontairement : il sera introduit au chapitre 4, quand le problème sera visible.</aside>
+</section>
+
+<section class="slide" data-scene="2" data-ch="2" data-chname="Commander un registre en C">
+  <h2 class="title">Le piège : écrire écrase tout</h2>
+  <div class="sc-stage">
+    <div data-build="bitscene" data-cfg='{"rows":[{"label":"ODR avant","value":65,"at":0},{"label":"on écrit","value":8192,"mask":8192,"at":1},{"label":"ODR après","value":8192,"chg":65,"at":2}],"notes":[{"t":"<span class=\"mono\">GPIOC_ODR = 0x2000;</span>","at":1}]}'></div>
+    <div class="sc-cap" style="min-height:130px">
+      <div data-at="0" data-until="0">Imaginons ODR avec deux autres broches déjà à 1 : les bits <b>0</b> et <b>6</b>.</div>
+      <div data-at="1" data-until="1">On écrit <b>toute la valeur</b> <span class="mono">0x2000</span> : seul le bit 13 vaut 1.</div>
+      <div data-at="2">Les bits 0 et 6 sont <b>retombés à 0</b>. En voulant toucher une broche, on a éteint les autres. Il faut <b>modifier un seul bit</b> sans toucher aux autres.</div>
+    </div>
+  </div>
+  <aside class="notes">Les bits qui changent sont entourés en rouge à la dernière étape. Poser la question : comment ne changer que le bit 13 ?</aside>
+</section>
+
+<section class="slide" data-scene="6" data-ch="2" data-chname="Commander un registre en C">
+  <h2 class="title">Rappel : les opérateurs bit à bit du C</h2>
+  <div class="sc-stage">
+    <div data-build="bitscene" data-cfg='{"width":8,"rows":[{"label":"A","value":202,"at":0},{"label":"B","value":108,"at":0},{"label":"A & B","value":72,"mask":72,"at":1,"until":1},{"label":"A | B","value":238,"mask":238,"at":2,"until":2},{"label":"A ^ B","value":166,"mask":166,"at":3,"until":3},{"label":"~A","value":53,"mask":53,"at":4,"until":4},{"label":"A << 2","value":40,"mask":40,"at":5,"until":5},{"label":"A >> 2","value":50,"mask":50,"at":6,"until":6}],"notes":[]}'></div>
+    <div class="sc-cap" style="min-height:150px">
+      <div data-at="0" data-until="0">Le C sait combiner des nombres <b>bit par bit</b>. Voici deux nombres, <b>A</b> et <b>B</b> (sur 8 bits pour que ce soit lisible ; sur 32 bits, c’est identique). Chaque opérateur traite <b>chaque colonne séparément</b>.</div>
+      <div data-at="1" data-until="1"><span class="term" data-k="et">ET</span> <span class="mono">&amp;</span> : le résultat vaut 1 <b>seulement si les deux bits valent 1</b>. <i>(À ne pas confondre avec <span class="mono">&amp;&amp;</span>, utilisé dans les <span class="mono">if</span>.)</i></div>
+      <div data-at="2" data-until="2"><span class="term" data-k="ou">OU</span> <span class="mono">|</span> : le résultat vaut 1 <b>si au moins un des deux bits vaut 1</b>.</div>
+      <div data-at="3" data-until="3"><span class="term" data-k="xor">OU exclusif</span> <span class="mono">^</span> : le résultat vaut 1 <b>si les deux bits sont différents</b>.</div>
+      <div data-at="4" data-until="4"><span class="term" data-k="non">NON</span> <span class="mono">~</span> : <b>inverse chaque bit</b> d’un seul nombre. Les 0 deviennent des 1, et les 1 des 0.</div>
+      <div data-at="5" data-until="5">Décalage à gauche <span class="mono">&lt;&lt; n</span> : tous les bits <b>glissent de n places vers la gauche</b>. Des 0 entrent à droite, les bits qui sortent sont perdus.</div>
+      <div data-at="6">Décalage à droite <span class="mono">&gt;&gt; n</span> : l’inverse, vers la droite. Ces six opérateurs sont <b>tout ce qu’il faut</b> pour commander un registre.</div>
+    </div>
+  </div>
+  <aside class="notes">Rappel de la première partie. Les cases surlignées sont les bits à 1 du résultat. Faire prédire le résultat de chaque ligne avant de la dévoiler. Sur 8 bits, ~A donne 0x35 ; en C sur uint32_t, ce serait 0xFFFFFF35.</aside>
+</section>
+
+<section class="slide" data-scene="2" data-ch="2" data-chname="Commander un registre en C">
+  <h2 class="title">Le masque : désigner un seul bit</h2>
+  <div class="sc-stage">
+    <div data-build="bitscene" data-cfg='{"rows":[{"label":"1u","value":1,"mask":1,"at":0},{"label":"1u << 13","value":8192,"mask":8192,"at":1}],"notes":[{"t":"Le <b>décalage</b> <span class=\"mono\">&lt;&lt; 13</span> pousse le bit de 13 places vers la gauche.","at":1}]}'></div>
+    <div class="sc-cap" style="min-height:130px">
+      <div data-at="0" data-until="0"><span class="mono">1u</span> est le nombre 1 (le <span class="mono">u</span> veut dire « sans signe ») : <b>seul le bit 0</b> vaut 1.</div>
+      <div data-at="1" data-until="1">Avec le <span class="term" data-k="decalage">décalage</span> <span class="mono">&lt;&lt;</span>, on déplace ce 1 où l’on veut : <span class="mono">1u &lt;&lt; 13</span> a <b>seul le bit 13</b> à 1.</div>
+      <div data-at="2">Un tel nombre s’appelle un <span class="term" data-k="masque">masque</span> : il désigne les bits qui nous intéressent. Reste à l’<b>appliquer</b> au registre, sans toucher aux autres bits.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-scene="5" data-ch="2" data-chname="Commander un registre en C">
+  <h2 class="title">Les quatre gestes sur un bit</h2>
+  <div class="sc-stage">
+    <div data-build="gestures"></div>
+    <div class="sc-cap" style="min-height:130px">
+      <div data-at="0" data-until="0">Avec un masque, quatre gestes suffisent pour tout faire sur un registre <b>R</b>.</div>
+      <div data-at="1" data-until="1"><b>Mettre à 1</b> : le <span class="term" data-k="ou">OU</span> <span class="mono">|</span> avec le masque. Un 1 du masque force le résultat à 1 ; ailleurs, rien ne change.</div>
+      <div data-at="2" data-until="2"><b>Mettre à 0</b> : on inverse le masque (<span class="term" data-k="non">NON</span> <span class="mono">~</span>), puis on applique le <span class="term" data-k="et">ET</span> <span class="mono">&amp;</span>. Le 0 du masque force le résultat à 0.</div>
+      <div data-at="3" data-until="3"><b>Inverser</b> : le <span class="term" data-k="xor">OU exclusif</span> <span class="mono">^</span>. Le bit du masque est inversé, les autres sont intacts.</div>
+      <div data-at="4" data-until="4"><b>Tester</b> : le ET avec le masque donne un résultat non nul <b>seulement si</b> le bit vaut 1. Le registre n’est pas modifié.</div>
+      <div data-at="5">Retenir ce tableau. Le signe <span class="mono">|=</span> signifie « <span class="mono">R = R | masque</span> ».</div>
+    </div>
+  </div>
+  <aside class="notes">À chaque geste, la ligne de bits avant / masque / après se met en place. Les bits encadrés sont ceux qui ont changé. Insister : seul le bit visé bouge.</aside>
+</section>
+
+<section class="slide" data-ch="2" data-chname="Commander un registre en C">
+  <h2 class="title">À vous : les gestes sur un registre</h2>
+  <div class="obj">
+    <div class="panel"><span class="tag">Objectif</span><div>Appliquer les quatre gestes et voir que les autres bits ne bougent pas.</div></div>
+    <div class="panel"><span class="tag">À observer</span><div>Les lignes <b>avant</b>, <b>masque</b>, <b>après</b> et les bits entourés (ceux qui changent).</div></div>
+    <div class="panel"><span class="tag">À essayer</span><div><b>Prédisez</b> le résultat de « Mettre à 0 » sur un bit déjà à 0, puis vérifiez.</div></div>
+  </div>
+  <div id="sim-bits" class="step gate"></div>
+</section>
+
+<section class="slide" data-scene="3" data-ch="2" data-chname="Commander un registre en C">
+  <h2 class="title">Nommer les registres : la structure</h2>
+  <div class="cdx" data-build="codeexp">
+    <div class="cdx-code">
+      <div class="cl" data-at="0">typedef struct {</div>
+      <div class="cl" data-at="0">  uint32_t CRL;  // +0x00</div>
+      <div class="cl" data-at="0">  uint32_t CRH;  // +0x04</div>
+      <div class="cl" data-at="0">  uint32_t IDR;  // +0x08</div>
+      <div class="cl" data-at="0">  uint32_t ODR;  // +0x0C</div>
+      <div class="cl" data-at="0">} GPIO_TypeDef;</div>
+      <div class="cl" data-at="1"> </div>
+      <div class="cl" data-at="1">#define GPIOC ((GPIO_TypeDef *)0x40011000)</div>
+      <div class="cl" data-at="2"> </div>
+      <div class="cl" data-at="2">GPIOC->ODR = 0x2000;</div>
+      <div class="cl" data-at="3">GPIOC->ODR |= (1u << 13);</div>
+    </div>
+    <div class="cdx-exp">
+      <div class="cx" data-at="0" data-until="0">Les registres d’un périphérique se suivent en mémoire, <b>de 4 en 4 octets</b>. Le C sait décrire cela : une <span class="term" data-k="struct">structure</span> range ses champs les uns après les autres.</div>
+      <div class="cx" data-at="1" data-until="1"><code>0x40011000</code> est la <b>base</b> du port C. On l’annonce comme l’adresse d’une telle structure, et on lui donne le nom <code>GPIOC</code>.</div>
+      <div class="cx" data-at="2" data-until="2">La flèche <code>-&gt;</code> choisit un champ : <code>GPIOC-&gt;ODR</code> désigne le mot situé à <b>base + 0x0C</b>. C’est exactement le calcul du chapitre 1, fait par le compilateur.</div>
+      <div class="cx" data-at="3">Ces définitions sont fournies par ARM et ST dans les fichiers <span class="term" data-k="cmsis">CMSIS</span> : on ne les écrit pas, on les <b>inclut</b>. Et on y applique nos quatre gestes : <b>mettre le bit 13 à 1</b>.</div>
+    </div>
+  </div>
+  <aside class="notes">Version simplifiée de la structure : les registres suivants (BSRR, BRR, LCKR) existent aussi dans le fichier réel. La flèche -> est le point des structures, appliqué à une adresse.</aside>
+</section>
+
+<section class="slide" data-scene="4" data-ch="2" data-chname="Commander un registre en C">
+  <h2 class="title">Ce que nous savons maintenant</h2>
+  <ul class="rec">
+    <li data-at="1">En C, une <b>adresse</b> devient un registre grâce à un <b>pointeur</b> (<code>*(uint32_t *)adresse</code>).</li>
+    <li data-at="2">Écrire tout le registre <b>écrase</b> les autres bits.</li>
+    <li data-at="3">Un <b>masque</b> <code>1u &lt;&lt; n</code> désigne le bit n ; <b>quatre gestes</b> : <code>|=</code>, <code>&amp;= ~</code>, <code>^=</code>, <code>&amp;</code>.</li>
+    <li data-at="4">Les noms <code>GPIOC-&gt;ODR</code> viennent des fichiers <b>CMSIS</b>.</li>
+  </ul>
+</section>
+
+<section class="slide" data-ch="2" data-chname="Commander un registre en C">
+  <h2 class="title">Question 2</h2>
+  <div id="q2" style="max-width:1560px"></div>
+</section>
+
+<section class="slide divider" data-n="3">
+  <div class="plate pair"><img src="../assets/logo-ensias.png" alt="ENSIAS"><span class="vs"></span><img src="../assets/logo-um5.png" alt="Université Mohammed V de Rabat"></div>
+  <div class="big">3</div>
+  <div class="eyebrow">Chapitre 3 · 45 min</div>
+  <h2>Allumer une LED</h2>
+  <div class="q">On sait écrire un bit d’ODR. Pourtant, si l’on le fait ainsi, <b>la LED reste éteinte</b>. Que manque-t-il ?</div>
+</section>
+
+<section class="slide" data-scene="3" data-ch="3" data-chname="Allumer une LED">
+  <h2 class="title">Un circuit a besoin d’un battement : l’horloge</h2>
+  <div class="sc-stage">
+    <div data-build="clock"></div>
+    <div class="sc-cap" style="min-height:130px">
+      <div data-at="0" data-until="0">Un circuit numérique avance <b>au rythme d’un signal qui bat régulièrement</b> : l’<span class="term" data-k="horloge">horloge</span>. Sans battement, il ne fait rien.</div>
+      <div data-at="1" data-until="1">Le cœur, un timer, un port GPIO : <b>chacun fait un petit pas à chaque battement</b>.</div>
+      <div data-at="2" data-until="2">Combien de battements ? Ici <b>72 <span class="term" data-k="mhz">MHz</span></b> : 72 millions par seconde. Un battement s’appelle un <span class="term" data-k="cycle">cycle</span>.</div>
+      <div data-at="3">L’horloge naît d’un quartz de 8 MHz (<span class="term" data-k="hse">HSE</span>), multiplié par 9 par la <span class="term" data-k="pll">PLL</span> (expliquée à la diapositive suivante), puis distribuée aux circuits par le <span class="term" data-k="bus">bus</span>.</div>
+    </div>
+  </div>
+  <aside class="notes">Le motif qui bat est l’horloge. À l’étape 2, les trois boîtes pulsent au rythme du signal. À l’étape 3, la chaîne quartz, PLL, 72 MHz, bus se dessine. Ne pas détailler la PLL : c’est une multiplication de fréquence.</aside>
+</section>
+
+<section class="slide" data-scene="4" data-ch="3" data-chname="Allumer une LED">
+  <h2 class="title">La PLL : fabriquer 72 MHz à partir de 8 MHz</h2>
+  <div class="sc-stage">
+    <div data-build="pll"></div>
+    <div class="sc-cap" style="min-height:150px">
+      <div data-at="0" data-until="0">Point de départ : un <b>quartz</b> (<span class="term" data-k="hse">HSE</span>) bat à <b>8 <span class="term" data-k="mhz">MHz</span></b>. Il est très <b>précis</b>, mais il ne sait pas battre plus vite.</div>
+      <div data-at="1" data-until="1">On ajoute un oscillateur électronique capable d’aller <b>beaucoup plus vite</b>. Mais seul, sa fréquence <b>dérive</b> : elle varie avec la température.</div>
+      <div data-at="2" data-until="2">La <span class="term" data-k="pll">PLL</span> les relie. Un diviseur <b>÷ 9</b> compte les battements rapides, <b>9 pour 1</b>, et un <b>comparateur</b> les confronte aux battements du quartz.</div>
+      <div data-at="3" data-until="3">Si le rapide est <b>trop lent</b>, le comparateur l’accélère ; <b>trop rapide</b>, il le ralentit. La boucle se corrige <b>sans arrêt</b>.</div>
+      <div data-at="4">Quand les deux battements coïncident, l’oscillateur bat à <b>9 fois</b> le quartz : <b>72 MHz</b>, aussi stable que le quartz. C’est ce que la PLL fournit au cœur.</div>
+    </div>
+  </div>
+  <aside class="notes">PLL = Phase-Locked Loop, boucle à verrouillage de phase. Image : un batteur qui accélère ou ralentit jusqu’à ce que ses 9 coups tombent exactement sur 1 coup d’un métronome. On ne programme pas la PLL en détail aujourd’hui : on retient qu’elle multiplie la fréquence du quartz.</aside>
+</section>
+
+<section class="slide" data-scene="3" data-ch="3" data-chname="Allumer une LED">
+  <h2 class="title">Notre but : allumer la LED de la carte</h2>
+  <div class="eqbox" style="margin-top:20px">
+    <div class="eq" data-at="0">La LED de la carte est branchée à la broche <b>PC13</b>. Pour la commander, le programme doit agir sur le <b>port C</b>. Trois choses à faire, <b>dans cet ordre</b> :</div>
+    <div class="eq" data-at="1"><b>1. Donner l’horloge au port C.</b> Sans elle, il ne répond à rien.</div>
+    <div class="eq" data-at="2"><b>2. Régler PC13 en sortie.</b> La broche doit pouvoir <b>envoyer</b> un niveau, non en recevoir.</div>
+    <div class="eq" data-at="3"><b>3. Écrire le niveau voulu</b> sur la broche : la LED s’allume ou s’éteint.</div>
+  </div>
+  <div class="sc-cap" style="min-height:110px;margin-top:26px"><div data-at="3">Les trois diapositives suivantes correspondent à ces trois étapes, dans cet ordre.</div></div>
+</section>
+
+<section class="slide" data-scene="4" data-intro data-ch="3" data-chname="Allumer une LED">
+  <h2 class="title">Le RCC : un interrupteur d’horloge par périphérique</h2>
+  <div class="sc-stage">
+    <div class="goal" data-at="0" data-until="0"><div class="gt">Objectif</div>Pouvoir commander le <b>port C</b>. Problème : tant qu’il n’a pas son <b>horloge</b>, il ne répond pas. But : <b>la lui donner</b>. Pour cela, un <b>interrupteur</b> par périphérique, que l’on met à 1.</div>
+    <div data-at="0">
+    <div class="sw-row">
+      <div class="sw-it"><div class="switch" data-hot="9"></div>AFIO<small>bit 0</small></div>
+      <div class="sw-it"><div class="switch" data-hot="9"></div>GPIOA<small>bit 2</small></div>
+      <div class="sw-it"><div class="switch" data-hot="9"></div>GPIOB<small>bit 3</small></div>
+      <div class="sw-it"><div class="switch" data-hot="3"></div>GPIOC<small>bit 4</small></div>
+    </div>
+    <div class="sw-code"><div class="code free" data-at="1" data-until="1"><span class="k">RCC_APB2ENR</span> : adresse 0x4002 1018</div></div>
+    <div class="sw-code"><div class="code free" data-at="3" data-build="codeexp"><div class="cl">RCC->APB2ENR |= (1u << 4);</div></div></div>
+    </div>
+    <div class="sc-cap" style="min-height:130px">
+      <div data-at="0" data-until="0">Un <b>interrupteur</b> est une pièce à deux positions : <b>ouvert</b>, le courant ne passe pas ; <b>fermé</b>, il passe. Ici, chacun commande le battement d’horloge d’un périphérique. Au démarrage, ils sont tous <b>ouverts</b>, pour économiser l’énergie : un périphérique sans horloge ne fait rien.</div>
+      <div data-at="1" data-until="1">Le <span class="term" data-k="rcc">RCC</span> contient des registres qui distribuent l’horloge. Pour les ports GPIO : <b>RCC_APB2ENR</b>, déjà rencontré au chapitre 1.</div>
+      <div data-at="2" data-until="2">Dans ce registre, <b>un bit = un interrupteur</b> : bit 2 pour GPIOA, bit 3 pour GPIOB, <b>bit 4 pour GPIOC</b>.</div>
+      <div data-at="3">Pour allumer l’horloge de GPIOC : le geste « mettre à 1 » du chapitre 2, sur le bit 4. <b>Rien d’autre à retenir.</b></div>
+    </div>
+  </div>
+  <aside class="notes">Les interrupteurs sont coupés ; à l’étape 3 on bascule celui de GPIOC. C’est la première utilisation concrète du geste « OU ».</aside>
+</section>
+
+<section class="slide" data-scene="5" data-intro data-ch="3" data-chname="Allumer une LED">
+  <h2 class="title">Configurer une broche : 4 bits par broche</h2>
+  <div class="sc-stage">
+        <div class="goal" data-at="0" data-until="0"><div class="gt">Objectif</div>Dire au port C que <b>PC13</b> sera une <b>sortie</b> : elle enverra un niveau vers la LED. Chaque broche a un <b>réglage</b> qui précise son rôle. <b>Où est ce réglage ?</b></div>
+    <div data-build="pinq" data-at="0"></div>
+    <div class="sc-cap" style="min-height:130px">
+      <div data-at="0" data-until="0">Le port C a <b>16 broches</b>. Avant de s’en servir, il faut dire à chacune comment se comporter : entrée ou sortie, et de quel type.</div>
+      <div data-at="1" data-until="1">Cette information tient sur <b>4 bits par broche</b>. 16 × 4 = 64 bits : il faut <b>deux registres</b>. <span class="term" data-k="crl">CRL</span> pour les broches 0 à 7, CRH pour les broches 8 à 15.</div>
+      <div data-at="2" data-until="2">Prenons CRH : un <span class="term" data-k="quartet">quartet</span> par broche, de PC8 (à droite) à PC15 (à gauche).</div>
+      <div data-at="3" data-until="3">Au démarrage chaque quartet vaut <b>4</b> (<span class="mono">0100</span>) : la broche est une entrée, rien n’est envoyé. Que signifie exactement ce chiffre ? Voir la diapositive suivante.</div>
+      <div data-at="4"><b>PC13</b> est la 6<sup>e</sup> broche de CRH : quartet n° 13 − 8 = <b>5</b>, soit les bits <b class="mono">20 à 23</b> (4 × 5 = 20).</div>
+    </div>
+  </div>
+  <aside class="notes">Les broches PC0 à PC15 sont en haut, puis le registre CRH apparaît. La formule : numéro du premier bit = 4 × (numéro de broche − 8) pour CRH ; pour CRL ce serait 4 × numéro de broche.</aside>
+</section>
+
+<section class="slide" data-scene="5" data-intro data-ch="3" data-chname="Allumer une LED">
+  <h2 class="title">Lire et écrire un quartet de configuration</h2>
+  <div class="sc-stage">
+    <div class="goal" data-at="0" data-until="0"><div class="gt">Objectif</div>Savoir <b>choisir soi-même</b> le chiffre du quartet, pour <b>n’importe quelle broche et n’importe quel usage</b>, au lieu d’apprendre des valeurs par cœur.</div>
+    <div data-at="0">
+      <div class="q4row"><div class="q4grp cnf"><span>CNF</span><div class="q4b b0">0</div><div class="q4b b0">0</div></div><div class="q4grp mode"><span>MODE</span><div class="q4b b1">1</div><div class="q4b b0">0</div></div></div>
+      <div class="ovl" style="min-height:330px">
+        <table class="tbl" data-at="1" data-until="1"><tr><th>MODE</th><th>Signification</th></tr>
+          <tr><td class="mono">00</td><td><b>entrée</b></td></tr>
+          <tr><td class="mono">01</td><td>sortie, vitesse maximale 10 MHz</td></tr>
+          <tr><td class="mono">10</td><td>sortie, vitesse maximale 2 MHz</td></tr>
+          <tr><td class="mono">11</td><td>sortie, vitesse maximale 50 MHz</td></tr></table>
+        <table class="tbl" data-at="2" data-until="2"><tr><th>MODE = 00 (entrée)<br>CNF</th><th>Type d’entrée</th></tr>
+          <tr><td class="mono">00</td><td>analogique (pour mesurer une tension)</td></tr>
+          <tr><td class="mono">01</td><td>flottante : rien n’est imposé (état au démarrage)</td></tr>
+          <tr><td class="mono">10</td><td>avec résistance pull-up ou pull-down</td></tr>
+          <tr><td class="mono">11</td><td>réservé</td></tr></table>
+        <table class="tbl" data-at="3" data-until="3"><tr><th>MODE ≠ 00 (sortie)<br>CNF</th><th>Type de sortie</th></tr>
+          <tr><td class="mono">00</td><td>normale, <b>push-pull</b> : impose 0 V et 3,3 V</td></tr>
+          <tr><td class="mono">01</td><td>normale, <b>drain ouvert</b> : n’impose que 0 V</td></tr>
+          <tr><td class="mono">10</td><td>pilotée par un périphérique, push-pull</td></tr>
+          <tr><td class="mono">11</td><td>pilotée par un périphérique, drain ouvert</td></tr></table>
+        <table class="tbl" data-at="4"><tr><th>Usage</th><th>CNF</th><th>MODE</th><th>Quartet</th><th>Chiffre</th></tr>
+          <tr><td>LED, sortie normale, 2 MHz</td><td class="mono">00</td><td class="mono">10</td><td class="mono">0010</td><td class="mono acc">0x2</td></tr>
+          <tr><td>Bouton, entrée avec pull</td><td class="mono">10</td><td class="mono">00</td><td class="mono">1000</td><td class="mono acc">0x8</td></tr>
+          <tr><td>Sortie d’un timer (PWM), 50 MHz</td><td class="mono">10</td><td class="mono">11</td><td class="mono">1011</td><td class="mono acc">0xB</td></tr>
+          <tr><td>Au démarrage : entrée flottante</td><td class="mono">01</td><td class="mono">00</td><td class="mono">0100</td><td class="mono acc">0x4</td></tr></table>
+      </div>
+    </div>
+    <div class="sc-cap" style="min-height:170px">
+      <div data-at="0" data-until="0">Le quartet d’une broche se lit en <b>deux moitiés de 2 bits</b> : <span class="term" data-k="cnfmode">CNF</span> à gauche (le <b>type</b>) et MODE à droite (<b>entrée ou sortie</b>, et vitesse). Le chiffre hexadécimal n’est que ces 4 bits écrits d’un seul chiffre.</div>
+      <div data-at="1" data-until="1"><b>MODE d’abord.</b> 00 : la broche est une <b>entrée</b>. Sinon c’est une <b>sortie</b>, et MODE donne sa vitesse maximale de changement. Plus vite consomme plus : pour une LED, 2 MHz suffit.</div>
+      <div data-at="2" data-until="2">Si MODE = 00, CNF choisit le type d’<b>entrée</b>. <i>Flottante</i> : la broche n’impose rien. <i>Pull-up / pull-down</i> : une résistance tire la broche vers un niveau par défaut, utile pour un bouton.</div>
+      <div data-at="3" data-until="3">Sinon, CNF choisit le type de <b>sortie</b>. <span class="term" data-k="pushpull">Push-pull</span> : la broche impose elle-même 0 V et 3,3 V. <span class="term" data-k="opendrain">Drain ouvert</span> : elle n’impose que 0 V. Les deux dernières : la broche n’est plus pilotée par ODR mais par un périphérique (<span class="term" data-k="altfn">fonction alternative</span>).</div>
+      <div data-at="4"><b>La méthode, pour tout cas :</b> 1. entrée ou sortie ? → MODE. 2. quel type ? → CNF. 3. écrire CNF puis MODE en 4 bits. 4. convertir en <b>un chiffre hexadécimal</b>. Exemples ci-dessus.</div>
+    </div>
+  </div>
+  <aside class="notes">Savoir-faire plutôt que valeur à mémoriser : on décode un quartet en lisant deux champs de 2 bits. Les valeurs sont dans le manuel (registre GPIOx_CRL, section Port configuration). La valeur 0xB (alternative push-pull 50 MHz) resservira pour la PWM.</aside>
+</section>
+
+<section class="slide" data-ch="3" data-chname="Allumer une LED">
+  <h2 class="title">À vous : décoder et composer un quartet</h2>
+  <div class="obj">
+    <div class="panel"><span class="tag">Objectif</span><div>Passer d’un usage à un chiffre hexadécimal, et d’un chiffre à un usage.</div></div>
+    <div class="panel"><span class="tag">À observer</span><div>Les bits <b>CNF</b> (en rouge) et <b>MODE</b> (en bleu), et la phrase qui décode le quartet.</div></div>
+    <div class="panel"><span class="tag">À essayer</span><div><b>Prédisez</b> le chiffre d’une sortie à drain ouvert à 10 MHz, puis vérifiez.</div></div>
+  </div>
+  <div id="sim-cnf" class="step gate"></div>
+</section>
+
+<section class="slide" data-scene="3" data-intro data-ch="3" data-chname="Allumer une LED">
+  <h2 class="title">Changer le quartet de PC13</h2>
+  <div class="sc-stage">
+        <div class="goal" data-at="0" data-until="0"><div class="gt">Objectif</div>Écrire la valeur « <b>sortie</b> » dans le quartet de PC13, <b>sans modifier</b> les réglages des 7 autres broches de CRH.</div>
+    <div data-at="0" data-build="bitscene" data-cfg='{"rows":[{"label":"CRH au départ","value":1145324612,"at":0},{"label":"champ de PC13","value":15728640,"mask":15728640,"at":1,"until":1},{"label":"CRH, champ effacé","value":1141130308,"chg":4194304,"at":1},{"label":"valeur 0x2","value":2097152,"mask":2097152,"at":2},{"label":"CRH final","value":1143227460,"chg":2097152,"at":2}],"notes":[]}'></div>
+    <div class="sc-cap" style="min-height:150px">
+      <div data-at="0" data-until="0">Objectif : mettre le quartet de PC13 à <b class="mono">0x2</b>, <b>sans toucher</b> aux 7 autres.</div>
+      <div data-at="1" data-until="1"><b>1.</b> On efface d’abord le champ : <span class="mono">CRH &amp;= ~(0xFu &lt;&lt; 20);</span> (geste « mettre à 0 », avec un masque de 4 bits). <i>Le OU seul ne suffirait pas : il ne sait que mettre des bits à 1.</i></div>
+      <div data-at="2"><b>2.</b> On écrit la nouvelle valeur : <span class="mono">CRH |= (0x2u &lt;&lt; 20);</span> : la valeur <b>0x2</b> se décode ainsi : CNF = 00 (sortie normale, <span class="term" data-k="pushpull">push-pull</span>), MODE = 10 (sortie, 2 MHz).</div>
+    </div>
+  </div>
+  <aside class="notes">Deux gestes du chapitre 2, rien de nouveau. On efface puis on écrit : c’est la méthode pour tout champ de plusieurs bits.</aside>
+</section>
+
+<section class="slide" data-scene="4" data-intro data-hook="led" data-ch="3" data-chname="Allumer une LED">
+  <h2 class="title">Ce que fait ODR : le niveau de la broche</h2>
+  <div class="sc-stage">
+        <div class="goal" data-at="0" data-until="0"><div class="gt">Objectif</div><b>Allumer la LED.</b> Écrire 1 ou 0 dans le bit 13 d’ODR change la tension de la broche PC13. Quelle tension allume la LED, et pourquoi ?</div>
+    <div data-at="0" data-build="ledckt"></div>
+    <div class="sc-cap" style="min-height:130px">
+      <div data-at="0" data-until="0">La broche PC13 est configurée en sortie. Le <b>bit 13 d’ODR</b> (<span class="term" data-k="odr">ODR</span>) fixe son <span class="term" data-k="niveau">niveau</span>. La LED de la carte est branchée entre 3,3 V et la broche.</div>
+      <div data-at="1" data-until="1">Écrire <b>1</b> : la broche monte à 3,3 V. Il n’y a <b>aucune différence de tension</b> aux bornes de la LED : elle reste éteinte.</div>
+      <div data-at="2" data-until="2">Écrire <b>0</b> : la broche descend à 0 V. Le courant circule de 3,3 V vers la broche, et la LED <b>s’allume</b>.</div>
+      <div data-at="3">Sur cette carte, la LED est donc allumée par un <b>0</b>. Pour l’allumer : mettre le bit 13 à 0. <i>(Il existe aussi le registre <span class="term" data-k="bsrr">BSRR</span>, qui évite ce « lire-modifier-écrire » : vu en TP.)</i></div>
+    </div>
+  </div>
+  <aside class="notes">Piège classique : la LED de la Blue Pill est active à l’état bas. Les étudiants pensent qu’un 1 allume. Faire prédire avant l’étape 2.</aside>
+</section>
+
+<section class="slide" data-ch="3" data-chname="Allumer une LED">
+  <h2 class="title">À vous : configurer et allumer</h2>
+  <div class="obj">
+    <div class="panel"><span class="tag">Objectif</span><div>Enchaîner les trois étapes : horloge, configuration de la broche, écriture dans ODR.</div></div>
+    <div class="panel"><span class="tag">À observer</span><div>Le <b>quartet de PC13</b> dans CRH, le bit 13 d’ODR et l’état de la LED.</div></div>
+    <div class="panel"><span class="tag">À essayer</span><div><b>Prédisez</b> : que se passe-t-il si l’on écrit dans ODR <b>avant</b> d’avoir configuré la broche ? Et sans l’horloge ?</div></div>
+  </div>
+  <div id="sim-gpio" class="step gate"></div>
+</section>
+
+<section class="slide" data-scene="4" data-build-host data-ch="3" data-chname="Allumer une LED">
+  <h2 class="title">Notre premier programme</h2>
+  <div class="sc-stage">
+    <div data-build="progl" data-cfg='{"cols":[{"lines":[["",0,"#include \"stm32f1xx.h\""],["",0,""],["",0,"int main(void) {"],["n",1,"  RCC->APB2ENR |= (1u << 4);       // 1. horloge de GPIOC"],["n",2,"  GPIOC->CRH &= ~(0xFu << 20);     // 2. efface le champ de PC13"],["n",2,"  GPIOC->CRH |= (0x2u << 20);      //    sortie push-pull"],["n",3,"  GPIOC->ODR &= ~(1u << 13);       // 3. PC13 = 0 : LED allumée"],["n",4,"  while (1) { }                    // 4. le cœur reste ici"],["",0,"}"]]}]}'></div>
+    <div class="sc-cap" style="min-height:150px">
+      <div data-at="0" data-until="0">Tout ce que nous avons appris tient en <b>quelques lignes</b>. Elles s’exécutent de haut en bas.</div>
+      <div data-at="1" data-until="1"><b>1. Horloge.</b> Sans elle, GPIOC ne répond pas.</div>
+      <div data-at="2" data-until="2"><b>2. Configuration.</b> On efface le champ de PC13, puis on y écrit 0x2 : la broche devient une sortie.</div>
+      <div data-at="3" data-until="3"><b>3. Écriture.</b> On met le bit 13 d’ODR à 0 : la LED s’allume.</div>
+      <div data-at="4">Après la dernière instruction, <b>le cœur ne doit pas quitter main</b> : il partirait exécuter n’importe quoi. D’où la boucle infinie. <i>La LED est allumée, mais ne clignote pas : pour cela il faudra du temps… et des interruptions.</i></div>
+    </div>
+  </div>
+  <aside class="notes">Chaque ligne verte est la nouveauté de l’étape. Les lignes 1 à 3 sont les trois étapes vues dans ce chapitre. La boucle infinie est une habitude de tout programme embarqué.</aside>
+</section>
+
+<section class="slide" data-scene="4" data-ch="3" data-chname="Allumer une LED">
+  <h2 class="title">Ce que nous savons maintenant</h2>
+  <ul class="rec">
+    <li data-at="1">Un périphérique <b>n’agit que si son horloge est allumée</b> : un bit du RCC.</li>
+    <li data-at="2">Chaque broche se configure par <b>un quartet</b> de CRL ou CRH : on <b>efface</b> le champ, puis on <b>écrit</b> la valeur.</li>
+    <li data-at="3">ODR fixe le niveau de la broche ; sur la carte, la LED <b>s’allume avec un 0</b>.</li>
+    <li data-at="4">Un programme embarqué finit toujours par une <b>boucle infinie</b>.</li>
+  </ul>
+</section>
+
+<section class="slide" data-ch="3" data-chname="Allumer une LED">
+  <h2 class="title">Question 3</h2>
+  <div id="q3" style="max-width:1560px"></div>
+</section>
+
+
+<section class="slide divider" data-n="4">
+  <div class="plate pair"><img src="../assets/logo-ensias.png" alt="ENSIAS"><span class="vs"></span><img src="../assets/logo-um5.png" alt="Université Mohammed V de Rabat"></div>
+  <div class="big">4</div>
+  <div class="eyebrow">Chapitre 4 · 50 min</div>
+  <h2>Réagir à un événement</h2>
+  <div class="q">Un bouton est branché sur PA0. Le programme doit <b>réagir quand on appuie</b>, sans rien rater et sans perdre son temps. <b>Comment ?</b></div>
+</section>
+
+<section class="slide" data-scene="2" data-ch="4" data-chname="Réagir à un événement">
+  <h2 class="title">Regarder sans cesse, ou être prévenu</h2>
+  <div class="sc-stage">
+    <div data-build="poll"></div>
+    <div class="sc-cap" style="min-height:130px">
+      <div data-at="0" data-until="0">Première idée : la <span class="term" data-k="polling">scrutation</span> (<i>polling</i>). Le cœur travaille, puis <b>regarde</b> le bouton, puis retravaille, puis regarde…</div>
+      <div data-at="1" data-until="1"><b>Problème</b> : un appui court passe <b>entre deux regards</b>. Et chaque regard coûte du temps.</div>
+      <div data-at="2">Seconde idée : l’<span class="term" data-k="interruption">interruption</span>. Le cœur travaille sans regarder ; <b>le bouton le prévient</b>. Il exécute une petite fonction, l’<span class="term" data-k="isr">ISR</span>, puis reprend là où il en était.</div>
+    </div>
+  </div>
+  <aside class="notes">Comparer les deux frises. En scrutation, l’appui tombe entre deux regards. En interruption, la réaction est immédiate et le cœur ne regarde jamais pour rien.</aside>
+</section>
+
+<section class="slide" data-scene="5" data-intro data-ch="4" data-chname="Réagir à un événement">
+  <h2 class="title">Qui fait quoi quand on appuie ?</h2>
+  <div class="sc-stage">
+    <div class="goal" data-at="0" data-until="0"><div class="gt">Objectif</div>Comprendre <b>qui intervient</b> entre l’appui sur le bouton et l’exécution de notre fonction. Il y a <b>quatre acteurs</b>, chacun avec un rôle simple : on les découvre un par un.</div>
+    <div data-build="chain4" data-at="0"></div>
+    <div class="sc-cap" style="min-height:190px">
+      <div data-at="0" data-until="0">Le <b>bouton</b> est relié à la broche PA0 : port A, broche 0. Au repos, la broche est à <b>0 V</b> (niveau bas). Quand on appuie, elle passe à <b>3,3 V</b> (niveau haut).</div>
+      <div data-at="1" data-until="1">Ce passage de 0 V à 3,3 V s’appelle un <span class="term" data-k="front">front montant</span> (<i>front</i> = changement brusque de niveau). Le passage inverse est un front descendant. <b>Appuyer = front montant</b> : c’est lui que l’on veut détecter.</div>
+      <div data-at="2" data-until="2">Qui détecte ce front ? Le contrôleur <span class="term" data-k="exti">EXTI</span> (<i>interruptions externes</i> : celles qui viennent des broches, de l’extérieur du cœur). Il surveille la broche et, au front, <b>lève un drapeau</b> : un bit qui passe à 1 pour dire « il s’est passé quelque chose » (<span class="term" data-k="drapeau">drapeau</span>).</div>
+      <div data-at="3" data-until="3">EXTI prévient le <span class="term" data-k="nvic">NVIC</span>, le contrôleur d’interruptions <b>du cœur</b>. Il reçoit les demandes de tous les circuits (boutons, timers…) et, si plusieurs arrivent ensemble, il <b>choisit la plus urgente</b>.</div>
+      <div data-at="4">Le NVIC demande alors au cœur de s’arrêter un instant pour exécuter <b>une petite fonction que nous écrivons</b> : l’<span class="term" data-k="isr">ISR</span> (<i>Interrupt Service Routine</i>, routine de service d’interruption). Puis le cœur reprend son travail. Voyons ce qu’il fait précisément.</div>
+    </div>
+  </div>
+</section>
+
+
+<section class="slide" data-scene="5" data-ch="4" data-chname="Réagir à un événement">
+  <h2 class="title">Reprendre exactement où l’on était : la pile</h2>
+  <div class="sc-stage">
+    <div data-build="plates"></div>
+    <div class="sc-cap" style="min-height:130px">
+      <div data-at="0" data-until="0">Pour reprendre après l’ISR, le cœur doit <b>mettre de côté</b> ce qu’il était en train de faire. Il a besoin d’un endroit où ranger des choses temporairement.</div>
+      <div data-at="1" data-until="1">Cet endroit est la <span class="term" data-k="pile">pile</span> (<i>stack</i>), une zone de la SRAM. Elle fonctionne comme <b>une pile d’assiettes</b> : on pose l’assiette A.</div>
+      <div data-at="2" data-until="2">On pose B <b>par-dessus</b>.</div>
+      <div data-at="3" data-until="3">Puis C. Pour reprendre, on ne peut retirer que <b>la dernière posée</b> : C.</div>
+      <div data-at="4" data-until="4">Puis B…</div>
+      <div data-at="5">Puis A : on retrouve tout <b>dans l’ordre inverse</b>. C’est ce qui permet à l’ISR de s’intercaler sans rien casser.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-scene="5" data-intro data-ch="4" data-chname="Réagir à un événement">
+  <h2 class="title">Le cœur et ses registres</h2>
+  <div class="sc-stage">
+    <div class="goal" data-at="0" data-until="0"><div class="gt">Objectif</div>Savoir <b>ce que le cœur doit mettre de côté</b> avant d’exécuter l’ISR pour pouvoir <b>reprendre exactement</b> là où il en était.</div>
+    <div data-build="cpuregs" data-at="0"></div>
+    <div class="sc-cap" style="min-height:170px">
+      <div data-at="0" data-until="0">Le cœur possède ses <b>propres cases</b>, très rapides, placées dans la puce à côté de lui : ses <span class="term" data-k="registre">registres</span>. Ce ne sont pas ceux des périphériques : ils servent au <b>travail du cœur</b>.</div>
+      <div data-at="1" data-until="1"><b>R0 à R3 et R12</b> sont des <b>cases de travail</b> : elles contiennent les valeurs que le cœur est en train de manipuler (un calcul en cours, une adresse…).</div>
+      <div data-at="2" data-until="2"><b>PC</b> (<i>Program Counter</i>) contient l’adresse de <b>l’instruction en cours</b> : c’est le <b>doigt du cœur sur la ligne du programme</b>. Sans lui, impossible de savoir où reprendre.</div>
+      <div data-at="3" data-until="3"><b>LR</b> contient l’adresse où revenir à la fin d’une fonction. <b>xPSR</b> garde l’état du dernier calcul (le résultat était-il nul ? négatif ?).</div>
+      <div data-at="4">Ces <b>8 registres</b> forment le <span class="term" data-k="contexte">contexte</span> du cœur : tout ce qu’il faut pour <b>reprendre exactement</b> où il en était. Pendant l’ISR, ils vont être réutilisés : il faut donc les <b>sauvegarder</b> d’abord, sur la pile.</div>
+    </div>
+  </div>
+  <aside class="notes">Pas besoin de connaître chaque registre. Retenir deux idées : le cœur a ses propres cases de travail, et PC est son signet. Les 8 registres sont ceux que le matériel sauvegarde automatiquement dans l’ordre.</aside>
+</section>
+
+<section class="slide" data-scene="6" data-intro data-ch="4" data-chname="Réagir à un événement">
+  <h2 class="title">Dans le cœur : de l’appui à la reprise</h2>
+  <div class="sc-stage">
+    <div class="goal" data-at="0" data-until="0"><div class="gt">Objectif</div>Suivre pas à pas ce que fait le cœur entre l’appui et la reprise : <b>où il note sa place</b>, <b>où il trouve l’ISR</b>, et <b>comment il revient</b> au programme.</div>
+    <div data-build="irqflow" data-at="0"></div>
+    <div class="sc-cap" style="min-height:190px">
+      <div data-at="0" data-until="0">À gauche, le <b>programme principal</b> : une suite d’instructions, une par ligne. Le <b>triangle</b> marque la ligne en cours : c’est la valeur de PC, le doigt du cœur.</div>
+      <div data-at="1" data-until="1">L’<span class="term" data-k="interruption">interruption</span> arrive. Le cœur <b>termine l’instruction en cours</b>, puis il s’arrête : on ne coupe jamais une instruction en deux.</div>
+      <div data-at="2" data-until="2">Il <b>empile</b> sur la pile les 8 registres du contexte, dont PC. Ce paquet de 8 valeurs, posé d’un seul coup, s’appelle une <span class="term" data-k="trame">trame</span>. Le programme interrompu est <b>photographié</b>.</div>
+      <div data-at="3" data-until="3">Où est l’ISR de ce bouton ? Une <span class="term" data-k="tablevect">table des vecteurs</span>, rangée au début de la Flash, le dit : <b>une ligne par source d’interruption</b>, qui contient l’adresse de son ISR (un <span class="term" data-k="vecteur">vecteur</span>). Pour le bouton : <span class="mono">0x0800 0158</span>.</div>
+      <div data-at="4" data-until="4">Le cœur <b>va à cette adresse</b> et exécute l’ISR : notre fonction. Ici, elle se contente de noter l’appui.</div>
+      <div data-at="5">À la fin de l’ISR, le cœur <b>dépile</b> les 8 registres : PC retrouve sa valeur, et il <b>reprend à la ligne interrompue</b>. Le programme principal n’a rien remarqué.</div>
+    </div>
+  </div>
+  <aside class="notes">Le matériel fait seul l’empilement et le dépilement ; le programmeur écrit uniquement l’ISR. Les adresses de la table sont des exemples.</aside>
+</section>
+
+
+<section class="slide" data-ch="4" data-chname="Réagir à un événement">
+  <h2 class="title">À vous : le chemin d’une interruption</h2>
+  <div class="obj">
+    <div class="panel"><span class="tag">Objectif</span><div>Suivre une interruption de la broche jusqu’à l’ISR et au retour.</div></div>
+    <div class="panel"><span class="tag">À observer</span><div>Le <b>drapeau</b>, la <b>pile</b> qui se remplit, puis se vide, et la ligne où le cœur reprend.</div></div>
+    <div class="panel"><span class="tag">À essayer</span><div><b>Prédisez</b> : combien de registres sont empilés ? Où reprend le cœur ?</div></div>
+  </div>
+  <div id="sim-irq1" class="step gate"></div>
+</section>
+
+<section class="slide" data-scene="3" data-ch="4" data-chname="Réagir à un événement">
+  <h2 class="title">Écrire l’ISR en C</h2>
+  <div class="cdx" data-build="codeexp">
+    <div class="cdx-code">
+      <div class="cl" data-at="0">uint32_t flag = 0;</div>
+      <div class="cl" data-at="0"> </div>
+      <div class="cl" data-at="0">void EXTI0_IRQHandler(void) {</div>
+      <div class="cl" data-at="1">  EXTI->PR = (1u << 0);</div>
+      <div class="cl" data-at="2">  flag = 1;</div>
+      <div class="cl" data-at="0">}</div>
+      <div class="cl" data-at="3"> </div>
+      <div class="cl" data-at="3">while (1) {</div>
+      <div class="cl" data-at="3">  if (flag) {</div>
+      <div class="cl" data-at="3">    flag = 0;</div>
+      <div class="cl" data-at="3">    GPIOC->ODR ^= (1u << 13);</div>
+      <div class="cl" data-at="3">  }</div>
+      <div class="cl" data-at="3">}</div>
+    </div>
+    <div class="cdx-exp">
+      <div class="cx" data-at="0" data-until="0">Une ISR est une <b>fonction C ordinaire</b>, sans paramètre ni valeur de retour. Son <b>nom est imposé</b> : celui de la table des vecteurs. Pour la ligne EXTI 0 (broche PA0) : <code>EXTI0_IRQHandler</code>.</div>
+      <div class="cx" data-at="1" data-until="1"><b>Acquitter.</b> Le drapeau d’EXTI est dans le registre <code>PR</code> : on l’<span class="term" data-k="acquitter">acquitte</span> en y écrivant 1. Sans cela, le drapeau reste levé et l’ISR <b>se redéclenche sans fin</b>.</div>
+      <div class="cx" data-at="2" data-until="2"><b>Faire le minimum.</b> L’ISR note seulement qu’un appui a eu lieu, dans une variable <code>flag</code>. Pendant l’ISR, le reste du programme est suspendu : elle doit être <b>courte</b>.</div>
+      <div class="cx" data-at="3">Le <b>programme principal</b> regarde <code>flag</code>. S’il vaut 1, il le remet à 0 et fait le vrai travail : <b>inverser la LED</b> (geste « inverser »).</div>
+    </div>
+  </div>
+  <aside class="notes">Modèle classique : l’ISR pose un drapeau, la boucle principale agit. La variable flag est partagée entre deux « fils » d’exécution : cela posera un problème subtil à la prochaine diapositive.</aside>
+</section>
+
+<section class="slide" data-scene="3" data-ch="4" data-chname="Réagir à un événement">
+  <h2 class="title">Un piège : le compilateur ne voit pas l’ISR</h2>
+  <div class="cdx" data-build="codeexp">
+    <div class="cdx-code">
+      <div class="cl" data-at="0">uint32_t flag = 0;</div>
+      <div class="cl" data-at="0"> </div>
+      <div class="cl" data-at="0">while (flag == 0) { }</div>
+      <div class="cl" data-at="0">GPIOC->ODR ^= (1u << 13);</div>
+      <div class="cl" data-at="3"> </div>
+      <div class="cl" data-at="3">volatile uint32_t flag = 0;</div>
+    </div>
+    <div class="cdx-exp">
+      <div class="cx" data-at="0" data-until="0">La boucle attend que <code>flag</code> passe à 1, <b>mis à 1 par l’ISR</b>. Avant de produire les instructions, le <span class="term" data-k="compilateur">compilateur</span> lit ce code.</div>
+      <div class="cx" data-at="1" data-until="1">Dans ce code, <b>personne ne modifie flag</b> : l’ISR n’est appelée nulle part dans la boucle. Il en déduit, pour <span class="term" data-k="optimisation">optimiser</span> : « inutile de relire flag à chaque tour ».</div>
+      <div class="cx" data-at="2" data-until="2">Résultat : il <b>lit flag une seule fois</b>, le garde dans un registre du cœur, et boucle pour toujours. La LED ne change jamais.</div>
+      <div class="cx" data-at="3">Le remède : <span class="term" data-k="volatile">volatile</span> dit au compilateur « cette variable <b>peut changer sans prévenir</b> : relis-la <b>à chaque fois</b> ». <br>Même raison pour les <b>registres</b> : une broche change toute seule.</div>
+    </div>
+  </div>
+  <aside class="notes">Faire constater le blocage dans la simulation suivante, avec et sans volatile. Insister sur le fait que le compilateur est correct vis-à-vis du C : c’est au programmeur d’annoncer la modification invisible.</aside>
+</section>
+
+<section class="slide" data-ch="4" data-chname="Réagir à un événement">
+  <h2 class="title">À vous : avec et sans volatile</h2>
+  <div class="obj">
+    <div class="panel"><span class="tag">Objectif</span><div>Voir le compilateur figer une valeur, puis le corriger avec <span class="mono">volatile</span>.</div></div>
+    <div class="panel"><span class="tag">À observer</span><div>Le code <b>assembleur</b> produit : lit-il la mémoire à chaque tour, ou une seule fois ?</div></div>
+    <div class="panel"><span class="tag">À essayer</span><div><b>Prédisez</b> : décochez volatile, déclenchez l’ISR. La boucle se termine-t-elle ?</div></div>
+  </div>
+  <div id="sim-vol" class="step gate"></div>
+</section>
+
+<section class="slide" data-scene="5" data-intro data-ch="4" data-chname="Réagir à un événement">
+  <h2 class="title">Pour que l’interruption arrive : trois verrous</h2>
+  <div class="sc-stage">
+    <div class="goal" data-at="0" data-until="0"><div class="gt">Objectif</div>Par défaut, <b>aucune interruption ne parvient au cœur</b> : sinon le moindre parasite le dérangerait sans arrêt. Savoir <b>ce qu’il faut autoriser, et où</b>, pour que l’appui sur le bouton exécute notre ISR.</div>
+    <div data-build="gates" data-at="0"></div>
+    <div class="sc-cap" style="min-height:200px">
+      <div data-at="0" data-until="0">Entre le bouton et le cœur, <b>trois verrous</b> sont fermés au démarrage. Chacun est un <b>bit à mettre à 1</b> (le geste « mettre à 1 » du chapitre 2). Ouvrons-les dans l’ordre.</div>
+      <div data-at="1" data-until="1"><b>Verrou 1 : quel front ?</b> EXTI doit savoir à quel changement de niveau réagir. Le registre <b>RTSR</b> (<i>Rising Trigger Selection Register</i>) choisit le <b>front montant</b>, c’est-à-dire l’appui. EXTI a 16 « lignes » numérotées de 0 à 15 ; la ligne 0 écoute la broche 0 d’un port, ici PA0.</div>
+      <div data-at="2" data-until="2"><b>Verrou 2 : laisser passer.</b> Le registre <b>IMR</b> (<i>Interrupt Mask Register</i>) contient un bit par ligne : 1 = la ligne a le droit de prévenir le NVIC, 0 = elle est <b>masquée</b>, donc ignorée.</div>
+      <div data-at="3" data-until="3"><b>Verrou 3 : le NVIC.</b> Chaque source d’interruption a un numéro, une <b>IRQ</b> (<i>Interrupt ReQuest</i>, demande d’interruption). Pour la ligne EXTI 0, c’est <span class="mono">EXTI0_IRQn</span>. Une fonction fournie par CMSIS l’autorise au NVIC.</div>
+      <div data-at="4">Les trois verrous ouverts, <b>l’appui traverse toute la chaîne</b> : EXTI lève son drapeau, le NVIC prévient le cœur, l’ISR s’exécute. Si <b>un seul</b> reste fermé, rien ne se passe.</div>
+    </div>
+  </div>
+  <aside class="notes">Erreur classique : oublier un verrou. Le symptôme est toujours le même : l’ISR n’est jamais appelée, sans aucune erreur. Les noms des registres sont des abréviations anglaises ; on les retrouve dans le manuel.</aside>
+</section>
+
+<section class="slide" data-scene="4" data-ch="4" data-chname="Réagir à un événement">
+  <h2 class="title">Ouvrir les verrous en C</h2>
+  <div class="cdx" data-build="codeexp">
+    <div class="cdx-code">
+      <div class="cl" data-at="0">RCC->APB2ENR |= (1u << 2);</div>
+      <div class="cl" data-at="1">EXTI->RTSR |= (1u << 0);</div>
+      <div class="cl" data-at="2">EXTI->IMR  |= (1u << 0);</div>
+      <div class="cl" data-at="3">NVIC_EnableIRQ(EXTI0_IRQn);</div>
+    </div>
+    <div class="cdx-exp">
+      <div class="cx" data-at="0" data-until="0"><b>D’abord l’horloge du port A</b> (bit 2 du registre RCC_APB2ENR, comme le bit 4 du port C au chapitre 3). Sans elle, la broche PA0 n’est pas lue. PA0 est déjà une entrée au démarrage (quartet 4) : <b>rien d’autre à configurer</b>.</div>
+      <div class="cx" data-at="1" data-until="1"><b>Verrou 1.</b> On met à 1 le <b>bit 0</b> de RTSR : la ligne 0 réagit au front montant. Le « 0 » de <span class="mono">1u &lt;&lt; 0</span> est le numéro de la ligne.</div>
+      <div class="cx" data-at="2" data-until="2"><b>Verrou 2.</b> On met à 1 le <b>bit 0</b> de IMR : la ligne 0 n’est plus masquée. Pour une autre ligne, on changerait seulement le numéro du bit.</div>
+      <div class="cx" data-at="3"><b>Verrou 3.</b> <span class="mono">NVIC_EnableIRQ</span> est une <b>fonction</b> (fournie par CMSIS) : on lui donne le numéro de l’IRQ, <span class="mono">EXTI0_IRQn</span>, et elle met à 1 le bon bit du NVIC. <b>Les trois verrous sont ouverts.</b></div>
+    </div>
+  </div>
+  <aside class="notes">Chaque ligne est un geste connu : mettre un bit à 1 dans un registre dont on connaît le rôle. L’ordre des lignes n’a pas d’importance.</aside>
+</section>
+
+<section class="slide" data-scene="2" data-ch="4" data-chname="Réagir à un événement">
+  <h2 class="title">Deux interruptions en même temps : la priorité</h2>
+  <div class="sc-stage">
+    <div data-build="preempt"></div>
+    <div class="sc-cap" style="min-height:150px">
+      <div data-at="0" data-until="0">Pendant l’ISR A, une autre interruption B arrive. Que doit faire le cœur ? Chaque interruption possède une <span class="term" data-k="priorite">priorité</span>.</div>
+      <div data-at="1" data-until="1">B a <b>la même priorité</b> que A : elle <b>attend</b> la fin de A.</div>
+      <div data-at="2">B est <b>plus urgente</b> (nombre plus petit) : elle <b>interrompt</b> A. C’est la <span class="term" data-k="preemption">préemption</span>. A reprend quand B est finie. On règle la priorité avec <span class="mono">NVIC_SetPriority(ligne, niveau)</span>.</div>
+    </div>
+  </div>
+  <aside class="notes">Un nombre plus petit signifie plus prioritaire. La préemption utilise la pile : la trame de A reste dessous pendant que B s’exécute.</aside>
+</section>
+
+<section class="slide" data-ch="4" data-chname="Réagir à un événement">
+  <h2 class="title">À vous : priorités et préemption</h2>
+  <div class="obj">
+    <div class="panel"><span class="tag">Objectif</span><div>Observer deux interruptions et le rôle des priorités.</div></div>
+    <div class="panel"><span class="tag">À observer</span><div>L’<b>ordre</b> des ISR, la <b>pile</b> qui grandit quand l’une interrompt l’autre.</div></div>
+    <div class="panel"><span class="tag">À essayer</span><div><b>Prédisez</b> l’ordre d’exécution, puis changez les priorités et recommencez.</div></div>
+  </div>
+  <div id="sim-irq2" class="step gate"></div>
+</section>
+
+<section class="slide" data-scene="3" data-ch="4" data-chname="Réagir à un événement">
+  <h2 class="title">Le programme grandit : le bouton inverse la LED</h2>
+  <div class="sc-stage">
+    <div data-build="progl" data-cfg='{"cols":[{"lines":[["",0,"volatile uint32_t flag = 0;"],["",0,""],["n",1,"void EXTI0_IRQHandler(void) {"],["n",1,"  EXTI->PR = (1u << 0);   // acquitter"],["n",1,"  flag = 1;"],["n",1,"}"]]},{"lines":[["",0,"int main(void) {"],["m",2,"  RCC->APB2ENR |= (1u << 2) | (1u << 4);"],["",0,"  /* PC13 en sortie (chapitre 3) */"],["n",2,"  EXTI->RTSR |= (1u << 0);"],["n",2,"  EXTI->IMR  |= (1u << 0);"],["n",2,"  NVIC_EnableIRQ(EXTI0_IRQn);"],["n",3,"  while (1) {"],["n",3,"    if (flag) {"],["n",3,"      flag = 0;"],["n",3,"      GPIOC->ODR ^= (1u << 13);"],["n",3,"    }"],["n",3,"  }"],["",0,"}"]]}]}'></div>
+    <div class="sc-cap" style="min-height:150px">
+      <div data-at="0" data-until="0">On repart de la structure du chapitre 3 : <span class="mono">main</span> configure PC13. Nous allons y ajouter l’interruption, pièce par pièce.</div>
+      <div data-at="1" data-until="1"><b>À gauche</b> : le drapeau, déclaré <span class="mono">volatile</span>, et l’ISR qui l’acquitte puis le lève.</div>
+      <div data-at="2" data-until="2"><b>À droite, au début de main</b> : on allume aussi l’horloge de GPIOA, et on ouvre les trois verrous.</div>
+      <div data-at="3">La boucle : <b>à chaque appui</b>, l’ISR lève le drapeau, et main inverse la LED. Le cœur n’a jamais « regardé » le bouton.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-scene="4" data-ch="4" data-chname="Réagir à un événement">
+  <h2 class="title">Ce que nous savons maintenant</h2>
+  <ul class="rec">
+    <li data-at="1">Une <b>interruption</b> prévient le cœur : plus besoin de scruter.</li>
+    <li data-at="2">Le cœur <b>empile</b> son contexte, exécute l’<b>ISR</b> trouvée dans la table des vecteurs, puis <b>dépile</b>.</li>
+    <li data-at="3">Une ISR est <b>courte</b>, <b>acquitte</b> le drapeau et signale le travail à main par une variable <b>volatile</b>.</li>
+    <li data-at="4">Trois verrous à ouvrir : <b>EXTI</b> (front, masque), puis <b>NVIC</b>. La <b>priorité</b> règle les conflits.</li>
+  </ul>
+</section>
+
+<section class="slide" data-ch="4" data-chname="Réagir à un événement">
+  <h2 class="title">Question 4</h2>
+  <div id="q4" style="max-width:1560px"></div>
+</section>
+
+<section class="slide divider" data-n="5">
+  <div class="plate pair"><img src="../assets/logo-ensias.png" alt="ENSIAS"><span class="vs"></span><img src="../assets/logo-um5.png" alt="Université Mohammed V de Rabat"></div>
+  <div class="big">5</div>
+  <div class="eyebrow">Chapitre 5 · 45 min</div>
+  <h2>Mesurer le temps : les timers</h2>
+  <div class="q">On veut <b>faire clignoter la LED une fois par seconde</b>. Comment attendre 500 ms <b>sans bloquer le cœur</b> ?</div>
+</section>
+
+<section class="slide" data-scene="4" data-intro data-hook="counter" data-ch="5" data-chname="Mesurer le temps : les timers">
+  <h2 class="title">Un timer, c’est un compteur</h2>
+  <div class="sc-stage">
+    <div class="goal" data-at="0" data-until="0"><div class="gt">Objectif</div><b>Mesurer du temps sans que le cœur compte lui-même.</b> On confie ce travail à un circuit, le <b>timer</b>. Nous découvrons ses trois notions : le <b>compteur</b>, l’<b>ARR</b> avec l’événement <b>UEV</b>, et le <b>PSC</b>.</div>
+    <div data-build="counter" data-at="0"></div>
+    <div class="sc-cap" style="min-height:210px">
+      <div data-at="0" data-until="0">Rappel : l’horloge bat 72 millions de fois par seconde (un battement dure environ 14 ns). Un <span class="term" data-k="timer">timer</span> est un circuit qui contient un <b>compteur</b>, <span class="term" data-k="cnt">CNT</span> : à chaque battement, il <b>ajoute 1</b>. Savoir combien de battements se sont écoulés, c’est savoir <b>combien de temps</b> s’est écoulé.</div>
+      <div data-at="1" data-until="1">Il ne compte pas indéfiniment : il monte jusqu’à une valeur que l’on choisit, <span class="term" data-k="arr">ARR</span> (<i>Auto-Reload Register</i>), la <b>valeur maximale</b>. Au battement suivant, il <b>revient à 0</b> et recommence. Ici ARR = 7.</div>
+      <div data-at="2" data-until="2">Ce retour à 0 marque <b>un tour fini</b>. Le timer le signale : c’est l’<span class="term" data-k="uev">UEV</span> (<i>Update EVent</i>, événement de mise à jour). Il lève un drapeau (<span class="term" data-k="uif">UIF</span>) qui peut déclencher une <b>interruption</b>, comme au chapitre 4 : c’est ainsi que le cœur est <b>prévenu à chaque tour</b>.</div>
+      <div data-at="3">Problème : à 72 MHz, un compteur de 16 bits (maximum 65 535) fait un tour en moins d’une milliseconde. Pour des durées plus longues, on le <b>ralentit</b> avec le <span class="term" data-k="psc">PSC</span> (<i>Prescaler</i>, prédiviseur) : un diviseur placé entre l’horloge et le compteur. Ici <b>PSC = 1</b> : un battement sur 2 est compté.</div>
+    </div>
+  </div>
+  <aside class="notes">Les petites flèches montrent les battements comptés. Ordre d’introduction : compteur, puis plafond ARR, puis événement UEV (le tour fini), enfin PSC pour ralentir. Pour 65 535 battements à 72 MHz : 65 536 / 72 000 000, soit environ 0,9 ms.</aside>
+</section>
+
+<section class="slide" data-scene="3" data-ch="5" data-chname="Mesurer le temps : les timers">
+  <h2 class="title">Calculer la durée d’un tour</h2>
+  <div class="eqbox">
+    <div class="eq" data-at="1" data-until="3"><b>pas</b> du compteur = <span class="mono">(PSC + 1) / f<sub>horloge</sub></span></div>
+    <div class="eq" data-at="2" data-until="3"><b>durée d’un tour</b> = <span class="mono">(ARR + 1) × pas</span></div>
+    <div class="eq" data-at="3"><b>fréquence des tours</b> = <span class="mono">f<sub>horloge</sub> / ((PSC + 1) × (ARR + 1))</span></div>
+  </div>
+  <div class="sc-cap" style="min-height:200px;margin-top:30px">
+    <div data-at="0" data-until="0">Deux réglages, PSC et ARR, fixent la durée d’un tour. Comment les relier au temps ? <b>En deux phrases.</b> L’horloge du timer vaut ici 72 MHz.</div>
+    <div data-at="1" data-until="1">Le compteur avance d’un cran tous les <b>(PSC + 1)</b> battements. <i>Exemple :</i> PSC = 71 → 72 battements d’un 72 MHz = <b>1 µs</b> par cran.</div>
+    <div data-at="2" data-until="2">Le compteur passe par ARR + 1 valeurs (de 0 à ARR). <i>Exemple :</i> ARR = 999 → 1000 crans × 1 µs = <b>1 ms</b>.</div>
+    <div data-at="3">On en tire la <span class="term" data-k="frequence">fréquence</span> des tours : <b>1 kHz</b> dans cet exemple. <i>Pourquoi « +1 » ?</i> Parce que les valeurs partent de 0 : PSC = 0 veut dire « pas de division », ARR = 0 veut dire « un seul cran ».</div>
+  </div>
+</section>
+
+<section class="slide" data-scene="3" data-ch="5" data-chname="Mesurer le temps : les timers">
+  <h2 class="title">À vous : une seconde par tour</h2>
+  <div class="eqbox">
+    <div class="eq" data-at="0">On veut <b>un tour par seconde</b>, avec f<sub>horloge</sub> = 72 MHz. Quels <b>PSC</b> et <b>ARR</b> ?</div>
+    <div class="eq" data-at="1">On choisit un pas de <b>0,1 ms</b> : <span class="mono">(PSC + 1) / 72 000 000 = 0,0001</span> → PSC + 1 = <b>7200</b></div>
+    <div class="eq" data-at="2">Un tour dure 1 s : <span class="mono">(ARR + 1) × 0,1 ms = 1 s</span> → ARR + 1 = <b>10 000</b></div>
+    <div class="eq" data-at="3"><b class="acc">PSC = 7199</b> et <b class="acc">ARR = 9999</b></div>
+  </div>
+  <div class="sc-cap" style="min-height:150px;margin-top:30px">
+    <div data-at="0" data-until="1">Cherchez d’abord <b>un pas</b> raisonnable, puis le nombre de crans.</div>
+    <div data-at="2" data-until="2">On retire 1 de chaque, à cause du « +1 ».</div>
+    <div data-at="3">Ce sont <b>les valeurs que nous mettrons dans le programme</b>.</div>
+  </div>
+  <aside class="notes">Laisser 1 à 2 minutes avant le premier clic. Plusieurs couples conviennent, mais PSC et ARR sont des registres de 16 bits (maximum 65 535) : cela limite les choix. Bon moment pour le faire remarquer.</aside>
+</section>
+
+<section class="slide" data-ch="5" data-chname="Mesurer le temps : les timers">
+  <h2 class="title">À vous : le timer, PSC et ARR</h2>
+  <div class="obj">
+    <div class="panel"><span class="tag">Objectif</span><div>Relier les valeurs de PSC et ARR à la durée d’un tour.</div></div>
+    <div class="panel"><span class="tag">À observer</span><div>Le <b>compteur</b>, l’événement <b>UEV</b> et la durée affichée.</div></div>
+    <div class="panel"><span class="tag">À essayer</span><div><b>Prédisez</b> la durée pour PSC = 7199 et ARR = 9999, puis vérifiez.</div></div>
+  </div>
+  <div id="sim-timer" class="step gate"></div>
+</section>
+
+<section class="slide" data-scene="6" data-intro data-ch="5" data-chname="Mesurer le temps : les timers">
+  <h2 class="title">Un timer en C : TIM2</h2>
+  <div class="sc-stage">
+  <div class="goal" data-at="0" data-until="0"><div class="gt">Objectif</div>Écrire en C le timer du chapitre : <b>un tour par seconde</b>, et <b>une interruption à chaque tour</b> qui inverse la LED. Il faut régler <b>cinq registres</b> ; pour chacun, nous expliquons son nom et son rôle avant de l’écrire.</div>
+  <div class="cdx" data-build="codeexp" data-at="0">
+    <div class="cdx-code">
+      <div class="cl" data-at="0">RCC->APB1ENR |= (1u << 0);</div>
+      <div class="cl" data-at="1">TIM2->PSC = 7199;</div>
+      <div class="cl" data-at="1">TIM2->ARR = 9999;</div>
+      <div class="cl" data-at="2">TIM2->DIER |= (1u << 0);</div>
+      <div class="cl" data-at="3">NVIC_EnableIRQ(TIM2_IRQn);</div>
+      <div class="cl" data-at="4">TIM2->CR1 |= 1u;</div>
+      <div class="cl" data-at="5"> </div>
+      <div class="cl" data-at="5">void TIM2_IRQHandler(void) {</div>
+      <div class="cl" data-at="5">  TIM2->SR &= ~(1u << 0);</div>
+      <div class="cl" data-at="5">  GPIOC->ODR ^= (1u << 13);</div>
+      <div class="cl" data-at="5">}</div>
+    </div>
+    <div class="cdx-exp">
+      <div class="cx" data-at="0" data-until="0"><b>1. L’horloge de TIM2.</b> Comme pour le port C : un bit du RCC. Mais TIM2 n’est pas sur la même « route » que les ports : la puce a <b>deux bus</b> pour ses périphériques, <span class="term" data-k="apb">APB1 et APB2</span>. Les ports sont sur APB2, TIM2 sur APB1 ; le registre s’appelle donc <code>APB1ENR</code> (<i>ENable Register</i>), et TIM2 y est le <b>bit 0</b>. Le manuel indique le bus de chaque périphérique.</div>
+      <div class="cx" data-at="1" data-until="1"><b>2. Les deux réglages</b> trouvés à la diapositive précédente : <b>PSC = 7199</b> et <b>ARR = 9999</b> donnent un tour par seconde. Ce sont de simples nombres écrits dans les registres PSC et ARR du timer.</div>
+      <div class="cx" data-at="2" data-until="2"><b>3. Autoriser l’interruption du timer.</b> <span class="term" data-k="dier">DIER</span> (<i>DMA/Interrupt Enable Register</i>) décide quels événements du timer ont le droit de déclencher une interruption. Son <b>bit 0</b>, <b>UIE</b> (<i>Update Interrupt Enable</i>), autorise celle de l’UEV, le tour fini. C’est l’équivalent de IMR pour EXTI.</div>
+      <div class="cx" data-at="3" data-until="3"><b>4. Autoriser au NVIC</b> : le troisième verrou du chapitre 4. <code>TIM2_IRQn</code> est le numéro d’IRQ du timer 2, comme <code>EXTI0_IRQn</code> l’était pour le bouton.</div>
+      <div class="cx" data-at="4" data-until="4"><b>5. Démarrer.</b> <span class="term" data-k="cen">CR1</span> (<i>Control Register 1</i>) est le registre de contrôle principal du timer. Son <b>bit 0</b>, <b>CEN</b> (<i>Counter ENable</i>), lance le compteur. On le met <b>en dernier</b> : le timer est entièrement réglé avant de partir.</div>
+      <div class="cx" data-at="5"><b>L’ISR.</b> Son nom est imposé : <code>TIM2_IRQHandler</code>. Le drapeau <span class="term" data-k="uif">UIF</span> (bit 0 de <code>SR</code>, <i>Status Register</i>) se lève à chaque tour : on l’<span class="term" data-k="acquitter">acquitte</span> <b>en le remettant à 0</b> (geste « mettre à 0 »). Puis on inverse la LED : un <b>tour par seconde</b>, donc un changement par seconde.</div>
+    </div>
+  </div>
+  </div>
+  <aside class="notes">Même schéma que pour le bouton : horloge, réglages, autorisation de l’interruption (au niveau du périphérique, puis du NVIC), démarrage, ISR. Attention : pour EXTI on acquitte en écrivant 1, ici en écrivant 0 ; toujours consulter le manuel pour chaque registre.</aside>
+</section>
+
+<section class="slide" data-scene="3" data-ch="5" data-chname="Mesurer le temps : les timers">
+  <h2 class="title">Le programme grandit : la LED clignote</h2>
+  <div class="sc-stage">
+    <div data-build="progl" data-cfg='{"cols":[{"lines":[["",0,"void TIM2_IRQHandler(void) {"],["",0,"  TIM2->SR &= ~(1u << 0);"],["",0,"  GPIOC->ODR ^= (1u << 13);"],["",0,"}"],["",0,""],["n",2,"void EXTI0_IRQHandler(void) {"],["n",2,"  EXTI->PR = (1u << 0);"],["n",2,"  TIM2->CR1 ^= 1u;      // marche / pause"],["n",2,"}"]]},{"lines":[["",0,"int main(void) {"],["",0,"  /* horloges, PC13 en sortie */"],["n",1,"  RCC->APB1ENR |= (1u << 0);"],["n",1,"  TIM2->PSC = 7199;"],["n",1,"  TIM2->ARR = 9999;"],["n",1,"  TIM2->DIER |= (1u << 0);"],["n",1,"  NVIC_EnableIRQ(TIM2_IRQn);"],["n",1,"  TIM2->CR1 |= 1u;"],["",0,"  /* ouvrir l’interruption du bouton */"],["",0,"  while (1) { }"],["",0,"}"]]}]}'></div>
+    <div class="sc-cap" style="min-height:150px">
+      <div data-at="0" data-until="0">À gauche, <b>l’ISR du timer</b> : elle inverse la LED à chaque tour. À droite, <span class="mono">main</span> avec la configuration de la LED et du bouton (chapitres 3 et 4).</div>
+      <div data-at="1" data-until="1">On ajoute <b>le réglage du timer</b> dans main. Le <b>cœur ne compte plus rien</b> : il peut faire autre chose, ou ne rien faire.</div>
+      <div data-at="2">Le bouton change de rôle : son ISR inverse le bit 0 de <span class="mono">CR1</span>. <b>Chaque appui arrête ou relance le compteur</b> : c’est une pause.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-scene="4" data-ch="5" data-chname="Mesurer le temps : les timers">
+  <h2 class="title">Ce que nous savons maintenant</h2>
+  <ul class="rec">
+    <li data-at="1">Un <b>timer</b> compte les battements de l’horloge, de 0 jusqu’à <b>ARR</b>, puis recommence.</li>
+    <li data-at="2">Le <b>prédiviseur PSC</b> ralentit le comptage : <span class="mono">pas = (PSC + 1) / f</span>.</li>
+    <li data-at="3">Un tour dure <span class="mono">(PSC + 1) × (ARR + 1) / f</span>, et <b>déclenche une interruption</b>.</li>
+    <li data-at="4">Le <b>cœur est libre</b> pendant que le timer compte : le temps est mesuré par le matériel.</li>
+  </ul>
+</section>
+
+<section class="slide" data-ch="5" data-chname="Mesurer le temps : les timers">
+  <h2 class="title">Question 5</h2>
+  <div id="q5" style="max-width:1560px"></div>
+</section>
+
+<section class="slide divider" data-n="6">
+  <div class="plate pair"><img src="../assets/logo-ensias.png" alt="ENSIAS"><span class="vs"></span><img src="../assets/logo-um5.png" alt="Université Mohammed V de Rabat"></div>
+  <div class="big">6</div>
+  <div class="eyebrow">Chapitre 6 · 45 min</div>
+  <h2>Régler une puissance : la PWM</h2>
+  <div class="q">Une broche vaut 0 V ou 3,3 V, rien entre les deux. Comment <b>régler la luminosité d’une LED</b> ou <b>l’angle d’un servomoteur</b> ?</div>
+</section>
+
+<section class="slide" data-scene="2" data-ch="6" data-chname="Régler une puissance : la PWM">
+  <h2 class="title">Alterner si vite que l’on obtient une moyenne</h2>
+  <div class="sc-stage">
+    <div data-build="pwmwave"></div>
+    <div class="sc-cap" style="min-height:150px">
+      <div data-at="0" data-until="0">Une broche qui alterne <b>lentement</b> : la LED clignote. On voit chaque alternance.</div>
+      <div data-at="1" data-until="1">Alternons <b>très vite</b>, mille fois par seconde : l’œil ne suit plus. Il perçoit <b>la moyenne</b> : ici une LED à moitié allumée, comme avec 1,65 V.</div>
+      <div data-at="2">On règle la moyenne avec le <span class="term" data-k="duty">rapport cyclique</span> : la part de la période où la broche est à 1. 25 % à 1 → LED faible, 75 % → LED forte. C’est la <span class="term" data-k="pwm">PWM</span> (<i>modulation de largeur d’impulsion</i>). La <span class="term" data-k="periode">période</span> reste la même.</div>
+    </div>
+  </div>
+  <aside class="notes">La PWM n’est pas une tension intermédiaire : c’est un 0/1 rapide dont la moyenne varie. Pour un moteur ou une LED, le résultat est équivalent.</aside>
+</section>
+
+<section class="slide" data-scene="3" data-ch="6" data-chname="Régler une puissance : la PWM">
+  <h2 class="title">Le timer fabrique la PWM</h2>
+  <div class="sc-stage">
+    <div data-build="pwmfig2"></div>
+    <div class="sc-cap" style="min-height:150px">
+      <div data-at="0" data-until="0">On reconnaît le <b>compteur</b> du chapitre 5 : il monte de 0 jusqu’à ARR, puis revient à 0, en boucle. Un tour = une période de la PWM.</div>
+      <div data-at="1" data-until="1">On ajoute <b>un seuil</b> : le registre <span class="term" data-k="ccr">CCR</span> (<i>capture/compare</i>). Le timer <b>compare en permanence</b> le compteur à CCR.</div>
+      <div data-at="2" data-until="2">La broche de sortie vaut <b>1 tant que le compteur est sous le seuil</b>, puis 0 jusqu’à la fin du tour.</div>
+      <div data-at="3">Règle : <b>sortie = 1 tant que CNT &lt; CCR</b>. Plus CCR est grand, plus la broche reste longtemps à 1 : <b>rapport cyclique = CCR / (ARR + 1)</b>.</div>
+    </div>
+  </div>
+  <aside class="notes">Le point clé : aucun logiciel ne bouge la broche. Le matériel compare à chaque battement ; le programme n’écrit CCR qu’une fois.</aside>
+</section>
+
+<section class="slide" data-ch="6" data-chname="Régler une puissance : la PWM">
+  <h2 class="title">À vous : le seuil et le rapport cyclique</h2>
+  <div class="obj">
+    <div class="panel"><span class="tag">Objectif</span><div>Relier la valeur de CCR au rapport cyclique et à la luminosité.</div></div>
+    <div class="panel"><span class="tag">À observer</span><div>Le <b>compteur</b>, le <b>seuil</b> et la <b>largeur de l’impulsion</b> en sortie.</div></div>
+    <div class="panel"><span class="tag">À essayer</span><div><b>Prédisez</b> : CCR = 500 pour ARR = 999. Quel rapport cyclique ? Quelle luminosité ?</div></div>
+  </div>
+  <div id="sim-pwm1" class="step gate"></div>
+</section>
+
+<section class="slide" data-scene="3" data-ch="6" data-chname="Régler une puissance : la PWM">
+  <h2 class="title">Choisir PSC, ARR et CCR</h2>
+  <div class="eqbox">
+    <div class="eq" data-at="0">Cahier des charges : <b>1 kHz</b> (période 1 ms), rapport cyclique <b>25 %</b></div>
+    <div class="eq" data-at="1">Un pas de 1 µs : <b class="acc">PSC = 71</b>. Une période de 1 ms = 1000 pas : <b class="acc">ARR = 999</b></div>
+    <div class="eq" data-at="2">Rapport 25 % de 1000 pas : <b class="acc">CCR = 250</b></div>
+    <div class="eq" data-at="3">ARR + 1 = <b>1000</b> valeurs possibles de CCR : on règle la luminosité par pas de <b>0,1 %</b>. C’est la <span class="term" data-k="resolution">résolution</span>.</div>
+  </div>
+  <div class="sc-cap" style="min-height:140px;margin-top:26px">
+    <div data-at="0" data-until="0">Même méthode que pour le temps du chapitre 5. <b>Une période = un tour du compteur.</b></div>
+    <div data-at="1" data-until="1">On réutilise les formules du chapitre 5 : pas = (PSC + 1) / 72 MHz = 1 µs.</div>
+    <div data-at="2" data-until="2">CCR = rapport cyclique × (ARR + 1).</div>
+    <div data-at="3">Plus ARR est grand, plus on règle finement la puissance ; mais la fréquence baisse.</div>
+  </div>
+</section>
+
+<section class="slide" data-scene="7" data-intro data-ch="6" data-chname="Régler une puissance : la PWM">
+  <h2 class="title">La PWM en C : TIM3 sur PA6</h2>
+  <div class="sc-stage">
+    <div class="goal" data-at="0" data-until="0"><div class="gt">Objectif</div>Traduire en C la PWM : <b>LED sur PA6, 1 kHz, rapport cyclique 25 %</b>. Sept lignes, chacune répond à une question : <b>quelle horloge ? quelle broche ? quelle fréquence ? quel seuil ? quel mode ? la sortie est-elle branchée ? on démarre ?</b></div>
+    <div class="cdx" data-build="codeexp" data-at="0">
+      <div class="cdx-code">
+      <div class="cl" data-at="0">RCC->APB1ENR |= (1u << 1);</div>
+      <div class="cl" data-at="0">RCC->APB2ENR |= (1u << 2);</div>
+      <div class="cl" data-at="1">// TIM3, canal 1 → broche PA6</div>
+      <div class="cl" data-at="2">GPIOA->CRL &= ~(0xFu << 24);</div>
+      <div class="cl" data-at="2">GPIOA->CRL |= (0xBu << 24);</div>
+      <div class="cl" data-at="3">TIM3->PSC = 71;</div>
+      <div class="cl" data-at="3">TIM3->ARR = 999;</div>
+      <div class="cl" data-at="3">TIM3->CCR1 = 250;</div>
+      <div class="cl" data-at="4">TIM3->CCMR1 |= (6u << 4);</div>
+      <div class="cl" data-at="5">TIM3->CCER |= 1u;</div>
+      <div class="cl" data-at="6">TIM3->CR1 |= 1u;</div>
+      </div>
+      <div class="cdx-exp">
+        <div class="cx" data-at="0" data-until="0"><b>Quelle horloge ?</b> Celle de TIM3 : <b>bit 1</b> de <code>APB1ENR</code> (TIM3 est sur le bus APB1, comme TIM2). Et celle du <b>port A</b> : <b>bit 2</b> de <code>APB2ENR</code>, car la LED réglable est sur PA6.</div>
+        <div class="cx" data-at="1" data-until="1"><b>Quelle broche ?</b> Un timer a plusieurs <span class="term" data-k="canal">canaux</span> (CH1 à CH4) ; chaque canal a son propre seuil <b>CCR</b> et peut piloter une broche. Le manuel indique que le <b>canal 1 de TIM3</b> est relié à <b>PA6</b> : c’est pourquoi la LED y est branchée.</div>
+        <div class="cx" data-at="2" data-until="2"><b>Configurer PA6.</b> La broche ne doit plus être pilotée par ODR mais par le timer : c’est une <span class="term" data-k="altfn">fonction alternative</span>. Avec la méthode du chapitre 3 : CNF = 10 (alternative, push-pull) et MODE = 11 (50 MHz) donnent <b>1011 = 0xB</b>. PA6 est le quartet n° 6 de CRL : bits <b>24 à 27</b> (4 × 6). On efface le champ, puis on l’écrit.</div>
+        <div class="cx" data-at="3" data-until="3"><b>Quelle fréquence, quel seuil ?</b> <code>PSC = 71</code> et <code>ARR = 999</code> : un tour de 1 ms, soit 1 kHz. <code>CCR1</code> (<i>Capture/Compare Register 1</i>) est le <b>seuil du canal 1</b> : 250 sur 1000, soit un rapport cyclique de 25 %.</div>
+        <div class="cx" data-at="4" data-until="4"><b>Quel mode ?</b> <span class="term" data-k="ccmr">CCMR1</span> (<i>Capture/Compare Mode Register 1</i>) décide ce que fait le canal 1. Son champ <b>OC1M</b> (bits 6 à 4) vaut ici <b>6</b> : le « <b>mode PWM 1</b> », où la sortie est à 1 <b>tant que le compteur est sous le seuil</b>. D’où <code>6u &lt;&lt; 4</code>.</div>
+        <div class="cx" data-at="5" data-until="5"><b>La sortie est-elle branchée ?</b> <span class="term" data-k="ccer">CCER</span> (<i>Capture/Compare Enable Register</i>), <b>bit 0</b> (CC1E) : il <b>relie la sortie du canal 1 à la broche</b>. Sans lui, la PWM est calculée mais n’atteint pas PA6.</div>
+        <div class="cx" data-at="6"><b>On démarre.</b> Comme au chapitre précédent : bit 0 de <code>CR1</code>, le <span class="term" data-k="cen">CEN</span>, en dernier. <b>Aucune ISR</b> : une fois lancée, la LED est pilotée par le matériel seul.</div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">Sept questions, sept lignes. Rappeler la méthode du chapitre 3 pour 0xB (alternative push-pull, 50 MHz). Les valeurs de bits viennent du manuel de référence (registres CCMR1, CCER, section TIM). Même schéma que pour TIM2, avec en plus : le canal, la broche et le mode PWM.</aside>
+</section>
+
+<section class="slide" data-scene="3" data-ch="6" data-chname="Régler une puissance : la PWM">
+  <h2 class="title">Le servomoteur : l’angle par la largeur</h2>
+  <div class="sc-stage">
+    <div data-build="servo"></div>
+    <div class="sc-cap" style="min-height:150px">
+      <div data-at="0" data-until="0">Un <span class="term" data-k="servo">servomoteur</span> tourne jusqu’à un angle précis. Il reçoit <b>une impulsion toutes les 20 ms</b> (50 Hz) : c’est une PWM.</div>
+      <div data-at="1" data-until="1">Ici, ce n’est pas la moyenne qui compte : c’est <b>la largeur de l’impulsion</b>. 1 ms → angle <b>0°</b>.</div>
+      <div data-at="2" data-until="2">1,5 ms → <b>90°</b>.</div>
+      <div data-at="3">2 ms → <b>180°</b>. Réglage avec le timer : <b>PSC = 71</b> (pas de 1 µs), <b>ARR = 19 999</b> (20 ms), <b>CCR1 de 1000 à 2000</b>.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-scene="2" data-ch="6" data-chname="Régler une puissance : la PWM">
+  <h2 class="title">Deux usages, un même mécanisme</h2>
+  <table class="tbl" style="font-size:34px;max-width:1500px;margin:20px auto 0">
+    <tr><th></th><th>LED réglable</th><th>Servomoteur</th></tr>
+    <tr data-at="0"><td><b>Fréquence</b></td><td class="mono">1 kHz</td><td class="mono">50 Hz</td></tr>
+    <tr data-at="1"><td><b>PSC / ARR</b></td><td class="mono">71 / 999</td><td class="mono">71 / 19 999</td></tr>
+    <tr data-at="2"><td><b>CCR1 varie de</b></td><td class="mono">0 à 1000</td><td class="mono">1000 à 2000</td></tr>
+    <tr data-at="2"><td><b>Ce qui compte</b></td><td>la <b>moyenne</b> (rapport cyclique)</td><td>la <b>largeur</b> de l’impulsion</td></tr>
+  </table>
+  <div class="sc-cap" style="min-height:120px;margin-top:28px">
+    <div data-at="0" data-until="1">Le même timer, deux réglages. La <b>fréquence</b> change.</div>
+    <div data-at="2">Mêmes registres, mêmes formules : <b>seules les valeurs changent</b>. Compris pour l’un, compris pour l’autre.</div>
+  </div>
+</section>
+
+<section class="slide" data-ch="6" data-chname="Régler une puissance : la PWM">
+  <h2 class="title">À vous : une PWM complète</h2>
+  <div class="obj">
+    <div class="panel"><span class="tag">Objectif</span><div>Piloter la LED réglable et le servomoteur en changeant seulement PSC, ARR et CCR.</div></div>
+    <div class="panel"><span class="tag">À observer</span><div>La <b>luminosité</b>, l’<b>angle</b> du servo et la <b>fréquence</b> mesurée.</div></div>
+    <div class="panel"><span class="tag">À essayer</span><div><b>Prédisez</b> le CCR pour un servo à 90°, puis vérifiez.</div></div>
+  </div>
+  <div id="sim-pwm2" class="step gate"></div>
+</section>
+
+<section class="slide" data-scene="3" data-ch="6" data-chname="Régler une puissance : la PWM">
+  <h2 class="title">Le programme final : le bouton règle la luminosité</h2>
+  <div class="sc-stage">
+    <div data-build="progl" data-cfg='{"cols":[{"lines":[["",0,"volatile uint32_t flag = 0;"],["",0,""],["",0,"void EXTI0_IRQHandler(void) {"],["",0,"  EXTI->PR = (1u << 0);"],["",0,"  flag = 1;"],["",0,"}"]]},{"lines":[["",0,"int main(void) {"],["",0,"  /* horloges, bouton (EXTI, NVIC) */"],["n",1,"  GPIOA->CRL &= ~(0xFu << 24);"],["n",1,"  GPIOA->CRL |= (0xBu << 24);"],["n",1,"  TIM3->PSC = 71;  TIM3->ARR = 999;"],["n",1,"  TIM3->CCR1 = 0;"],["n",1,"  TIM3->CCMR1 |= (6u << 4);"],["n",1,"  TIM3->CCER |= 1u;  TIM3->CR1 |= 1u;"],["",0,"  while (1) {"],["",0,"    if (flag) {"],["",0,"      flag = 0;"],["m",2,"      TIM3->CCR1 = (TIM3->CCR1 + 250) % 1250;"],["",0,"    }"],["",0,"  }"],["",0,"}"]]}]}'></div>
+    <div class="sc-cap" style="min-height:150px">
+      <div data-at="0" data-until="0">On reprend le programme du chapitre 4 : <b>un appui sur le bouton lève un drapeau</b>, et main fait le travail.</div>
+      <div data-at="1" data-until="1">On ajoute <b>la PWM</b> (diapos précédentes) : PA6 piloté par TIM3, 1 kHz, rapport cyclique initial 0.</div>
+      <div data-at="2">Le « travail » : <b>à chaque appui, CCR1 augmente de 250</b> (soit +25 %), et revient à 0 après 1000. Cinq niveaux : 0, 25, 50, 75 et 100 %.</div>
+    </div>
+  </div>
+  <aside class="notes">Faire la synthèse : le bouton passe par une interruption, la LED est pilotée par un timer, le cœur ne fait que calculer. Les trois briques du chapitre cohabitent sans se gêner.</aside>
+</section>
+
+<section class="slide" data-scene="5" data-ch="6" data-chname="Régler une puissance : la PWM">
+  <h2 class="title">Les briques de la séance</h2>
+  <div class="eqbox">
+    <div class="eq" data-at="1"><b>Registres</b> : toute action sur le matériel est une <b>écriture à une adresse</b>.</div>
+    <div class="eq" data-at="2"><b>Gestes sur les bits</b> : modifier un bit sans toucher aux autres.</div>
+    <div class="eq" data-at="3"><b>Horloge et GPIO</b> : allumer l’horloge, configurer la broche, écrire ODR.</div>
+    <div class="eq" data-at="4"><b>Interruptions</b> : le matériel prévient le cœur ; une ISR courte et un drapeau <span class="mono">volatile</span>.</div>
+    <div class="eq" data-at="5"><b>Timers et PWM</b> : le temps et la puissance sont gérés par le matériel.</div>
+  </div>
+</section>
+
+<section class="slide" data-ch="6" data-chname="Régler une puissance : la PWM">
+  <h2 class="title">Question 6</h2>
+  <div id="q6" style="max-width:1560px"></div>
+</section>
+
+<section class="slide cover">
+  <div class="plate pair"><img src="../assets/logo-ensias.png" alt="ENSIAS"><span class="vs"></span><img src="../assets/logo-um5.png" alt="Université Mohammed V de Rabat"></div>
+  <div class="eyebrow">Fin de la séance 1</div>
+  <h1>Merci</h1>
+  <div class="sub2">Les TP prolongent chaque chapitre</div>
+  <div class="who"><b>Prof. Yassine Ben-Aboud</b><br><span>ENSIAS · Université Mohammed V de Rabat</span></div>
+</section>
+<div id="foot"><span><b>Prof. Yassine Ben-Aboud</b> · ENSIAS · Séance 1 · Du registre au signal</span></div>
+<div id="nav">
+  <button id="b-prev" aria-label="Précédent" title="Précédent">◀</button>
+  <button id="b-next" aria-label="Suivant" title="Suivant">▶</button>
+  <button id="b-ov" aria-label="Aperçu" title="Aperçu (O)">▦</button>
+  <button id="b-theme" aria-label="Thème" title="Thème (T)">◐</button>
+  <button id="b-full" aria-label="Plein écran" title="Plein écran (F)">⛶</button>
+  <button id="b-help" aria-label="Aide" title="Aide (?)">?</button>
+  <span id="count"></span>
+</div>
+<div id="notes"></div>
+<div id="overview" class="ov"><h4>Plan de la séance</h4><div class="grid"></div></div>
+<div id="help" class="ov"><h4>Raccourcis</h4>
+  <table>
+    <tr><td><kbd>→</kbd> <kbd>Espace</kbd></td><td>Suivant (révèle d’abord les éléments cachés)</td></tr>
+    <tr><td><kbd>←</kbd></td><td>Précédent</td></tr>
+    <tr><td><kbd>G</kbd></td><td>Glossaire (ou cliquer un mot souligné)</td></tr>
+    <tr><td><kbd>O</kbd></td><td>Aperçu de toutes les diapositives</td></tr>
+    <tr><td><kbd>N</kbd></td><td>Notes de l’enseignant</td></tr>
+    <tr><td><kbd>T</kbd></td><td>Thème clair ou sombre</td></tr>
+    <tr><td><kbd>F</kbd></td><td>Plein écran</td></tr>
+    <tr><td><kbd>Échap</kbd></td><td>Fermer un panneau</td></tr>
+  </table>
+  <p class="small" style="margin-top:20px">Astuce : ajoutez <span class="mono">?all</span> à l’adresse pour tout afficher d’un coup.</p>
+</div>
+</div>
+</div>
+
+<script src="../assets/sim-core.js"></script>
+<script src="../assets/sim-hw.js"></script>
+<script src="../assets/sim-build.js"></script>
+<script>
+(function () {
+  function each(sel, fn) { [].forEach.call(document.querySelectorAll(sel), fn); }
+  Sim.reg1('#sim-reg1');
+  Sim.bits('#sim-bits', { noField: true, op: 'set', R: 0x2041, n: 13 });
+  Sim.volatileRace('#sim-vol');
+  Sim.gpio('#sim-gpio');
+  Sim.cnfpick('#sim-cnf');
+  Sim.irq('#sim-irq1', { simple: true });
+  Sim.irq('#sim-irq2');
+  Sim.timer('#sim-timer');
+  Sim.pwm('#sim-pwm1', { simple: true });
+  Sim.pwm('#sim-pwm2');
+  var NAMES = ['Rappel', 'Adresses', 'C et bits', 'Horloge', 'Interruptions', 'Timers', 'PWM'];
+  each('.slide.divider[data-n]', function (s) { var n = +s.getAttribute('data-n'), r = document.createElement('div'); r.className = 'route'; NAMES.forEach(function (nm, i) { var d = document.createElement('div'); d.className = 'rt' + (i < n ? ' done' : (i === n ? ' now' : '')); d.textContent = (i < n ? '✓ ' : '') + nm; r.appendChild(d); }); s.appendChild(r); });
+  Sim.quiz('#qR', { q: 'Le courant est coupé, puis rétabli. <b>Où se trouve le programme</b> ?', opts: ['dans la <b>Flash</b>, qui garde son contenu', 'dans la SRAM', 'dans le cœur', 'sur le bus'], ans: 0, why: 'La Flash est une mémoire non volatile : le programme y reste. La SRAM, elle, s’efface quand on coupe l’alimentation.' });
+  Sim.quiz('#qHex', { q: 'Dans <span class="mono">0x00000100</span>, <b>quel bit</b> vaut 1 ?', opts: ['le bit 4', 'le bit 8', 'le bit 9', 'le bit 16'], ans: 1, why: 'Le chiffre 1 est dans le quartet n° 2. 1 s’écrit 0001 : le bit à 1 est le bit n° 0 du quartet. Numéro = 4 × 2 + 0 = <b>8</b>.' });
+  Sim.quiz('#qP', { q: 'On a <span class="mono">a = 5</span> et <span class="mono">p = &amp;a</span>. Que vaut <b>a</b> après <span class="mono">*p = *p + 1;</span> ?', opts: ['6', '5', '<span class="mono">0x2000 0001</span>', 'on ne peut pas le savoir'], ans: 0, why: '<span class="mono">*p</span> est la case de a : on lit 5, on y écrit 5 + 1. Donc a vaut <b>6</b>. L’adresse de a, elle, n’a pas changé.' });
+  Sim.quiz('#q1', { q: 'Quelle est l’adresse du registre RCC_APB2ENR, sachant que la base du RCC est <span class="mono">0x4002 1000</span> et que le décalage du registre est <span class="mono">0x18</span> ?', opts: ['<span class="mono">0x4002 0018</span>', '<span class="mono">0x4002 1018</span>', '<span class="mono">0x4001 1018</span>', '<span class="mono">0x4002 1180</span>'], ans: 1, why: 'Adresse = base + décalage : 0x4002 1000 + 0x18 = 0x4002 1018.' });
+  Sim.quiz('#q2', { q: 'Quelle instruction met à 0 le bit 5 du registre R, <b>sans modifier les autres bits</b> ?', opts: ['<span class="mono">R = (1u &lt;&lt; 5);</span>', '<span class="mono">R |= (1u &lt;&lt; 5);</span>', '<span class="mono">R &amp;= ~(1u &lt;&lt; 5);</span>', '<span class="mono">R ^= (1u &lt;&lt; 5);</span>'], ans: 2, why: 'Le masque inversé ~(1u &lt;&lt; 5) a tous ses bits à 1 sauf le bit 5. Le ET conserve les autres bits et force le bit 5 à 0. « R = … » écrase tout, le OU met à 1, le OU exclusif inverse.' });
+  Sim.quiz('#q3', { q: 'On exécute la configuration de PC13 (<span class="mono">GPIOC->CRH = …</span>) <b>sans avoir activé l’horloge</b> du port C. Que se passe-t-il ?', opts: ['la broche passe en sortie, mais la LED reste éteinte', 'l’écriture n’a pas d’effet : le port ne réagit pas', 'le processeur se bloque', 'le compilateur signale une erreur'], ans: 1, why: 'Sans horloge, les registres du port ne prennent pas en compte l’écriture. Le code est correct, aucune erreur n’est signalée, et la LED reste éteinte : d’où l’importance de penser à l’horloge en premier.' });
+  Sim.quiz('#q4', { q: 'Une ISR d’interruption externe <b>oublie d’acquitter</b> le drapeau <span class="mono">EXTI->PR</span>. Que se passe-t-il ?', opts: ['l’ISR est exécutée une seule fois, puis plus jamais', 'l’ISR se relance en boucle dès son retour', 'le cœur passe en veille', 'rien : le NVIC acquitte à sa place'], ans: 1, why: 'Le périphérique continue d’affirmer sa requête. Dès le retour de l’ISR, le NVIC la voit toujours en attente et la relance : le programme principal ne s’exécute presque plus.' });
+  Sim.quiz('#q5', { q: 'À 72 MHz, on veut un événement d’update <b>toutes les 2 ms</b>. Quel couple convient ?', opts: ['PSC = 71, ARR = 1999', 'PSC = 71, ARR = 2000', 'PSC = 7199, ARR = 1999', 'PSC = 72, ARR = 2000'], ans: 0, why: 'PSC = 71 donne un compteur à 72 MHz / 72 = 1 MHz, soit 1 µs par pas. 2 ms font 2 000 pas, donc ARR = 1 999 (le compteur va de 0 à ARR, soit ARR + 1 pas). Les couples B et D donnent un peu plus de 2 ms (2,001 ms et 2,03 ms), le couple C donne 200 ms.' });
+  Sim.quiz('#q6', { q: 'En PWM mode 1 avec <span class="mono">ARR = 999</span> et <span class="mono">CCR = 250</span>, quel est le rapport cyclique ?', opts: ['20 %', '25 %', '75 %', '250 %'], ans: 1, why: 'Rapport cyclique = CCR / (ARR + 1) = 250 / 1 000 = 25 %. En mode PWM 2, la sortie serait inversée : 75 %.' });
+})();
+</script>
+<script src="../assets/scene2.js"></script>
+<script src="../assets/scene3.js"></script>
+<script src="../assets/scene.js"></script>
+<script src="../assets/scene-start.js"></script>
+<script src="../assets/glossary.js"></script>
+<script src="../assets/deck.js"></script>
+</body>
+</html>
