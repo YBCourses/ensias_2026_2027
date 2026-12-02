@@ -6,6 +6,7 @@
 <title>ENSIAS 2026–2027 · Cours</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap">
 <link rel="stylesheet" href="assets/theme.css">
+<link rel="stylesheet" href="assets/theme-cv.css">
 <style>
   body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font); font-size: 17px; line-height: 1.5; }
   .wrap { width: 100%; max-width: 1180px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); box-sizing: border-box; }
@@ -72,8 +73,13 @@
       C.seances.forEach(function (x) {
         var ok = x.statut === 'disponible', c = el('article', 'card' + (ok ? '' : ' soon')), n = el('div', 'num');
         n.append(el('span', null, 'Séance ' + x.n), el('span', 'pill ' + (ok ? 'ok' : 'soon'), ok ? 'Disponible' : 'À venir'));
-        c.append(n, el('h3', null, x.titre)); if (x.resume) c.appendChild(el('p', null, x.resume)); c.appendChild(el('div', 'dur', x.duree));
-        if (x.diaporama) { var a = el('div', 'actions'), b = el('a', 'btn', 'Ouvrir le diaporama'); b.href = o.dossier + x.diaporama; a.appendChild(b); c.appendChild(a); }
+        c.append(n, el('h3', null, x.titre)); if (x.resume) c.appendChild(el('p', null, x.resume)); if (x.duree) c.appendChild(el('div', 'dur', x.duree));
+        if (x.diaporama || x.tp) {
+          var a = el('div', 'actions');
+          if (x.diaporama) { var b = el('a', 'btn', 'Ouvrir le diaporama'); b.href = o.dossier + x.diaporama; a.appendChild(b); }
+          if (x.tp) { var t = el('a', 'btn plain', 'Sujet de TP'); t.href = o.dossier + x.tp; a.appendChild(t); }
+          c.appendChild(a);
+        }
         g.appendChild(c);
       });
       var all = el('div', 'actions'); all.style.marginTop = '24px'; var l = el('a', 'btn plain', 'Page du cours'); l.href = o.dossier; l.style.marginLeft = '0'; all.appendChild(l); panel.appendChild(all);
@@ -83,6 +89,8 @@
   }
   function select(o, b) {
     [].forEach.call(tabs.children, function (t) { t.setAttribute('aria-selected', t === b ? 'true' : 'false'); });
+    /* Les couleurs de la page suivent l'onglet : data-course="<id>" active assets/theme-<id>.css. */
+    document.documentElement.setAttribute('data-course', o.id);
     try { location.hash = o.id; } catch (e) {}
     loadCourse(o);
   }

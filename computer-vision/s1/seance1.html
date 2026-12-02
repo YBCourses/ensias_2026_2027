@@ -1,0 +1,818 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Séance 1 · Une image, ce sont des nombres</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Source+Serif+4:wght@600;700&display=swap">
+<link rel="stylesheet" href="../assets/cv-theme.css">
+<link rel="stylesheet" href="../assets/deck.css">
+<link rel="stylesheet" href="../assets/emb.css">
+<link rel="stylesheet" href="../assets/emb2.css">
+<link rel="stylesheet" href="../assets/emb3.css">
+<link rel="stylesheet" href="../assets/scene.css">
+<link rel="stylesheet" href="../assets/scene2.css">
+<link rel="stylesheet" href="../assets/cv.css">
+</head>
+<body>
+<div id="viewport">
+<div id="stage">
+<div id="bar"></div>
+<header id="head">
+  <div class="brand"><img class="logo" src="../assets/logo-ensias.png" alt="ENSIAS"><img class="logo" src="../assets/logo-um5.png" alt="Université Mohammed V de Rabat"><span class="sep"></span><span class="course">Vision par ordinateur</span></div>
+  <div id="chip"></div>
+</header>
+
+<!-- ============ OUVERTURE ============ -->
+<section class="slide cover">
+  <div class="plate pair"><img src="../assets/logo-ensias.png" alt="ENSIAS"><span class="vs"></span><img src="../assets/logo-um5.png" alt="Université Mohammed V de Rabat"></div>
+  <div class="eyebrow">Séance 1 · Vision par ordinateur</div>
+  <h1>Une image, ce sont des nombres</h1>
+  <div class="sub2">Pixels, Python et premier filtre</div>
+  <div class="who"><b>Prof. Yassine Ben-Aboud</b><br><span>→ avance l’animation, ← recule · G : glossaire</span></div>
+  <aside class="notes">Une diapositive = une idée. Chaque clic (flèche droite) avance la scène, la flèche gauche la fait reculer. Les petits points en haut à droite indiquent l’étape. G ouvre le glossaire. Durée prévue : 3 h de cours, suivies d’un TP d’environ 1 h 30 (sujet tp.html). Environ 2 h 25 de cours interactif (dont un rappel Python), une pause de 15 min à placer où vous voulez (par exemple entre les chapitres 2 et 3) et une marge d’environ 20 min. Principe suivi partout : on part d’une observation, on pose le concept avec ses mots, puis on le formalise (définition, formule). Aucun terme n’est utilisé avant d’avoir été défini.</aside>
+</section>
+
+<section class="slide" data-scene="5" data-ch="R" data-chname="Au programme">
+  <h2 class="title">Ce que vous saurez faire aujourd’hui</h2>
+  <div class="eqbox" style="margin-top:20px">
+    <div class="eq" data-at="1"><b>Lire</b> une image comme un tableau de nombres, pixel par pixel.</div>
+    <div class="eq" data-at="2"><b>Ouvrir et modifier</b> une image avec un programme Python.</div>
+    <div class="eq" data-at="3"><b>Éviter un piège classique</b> : un calcul sur les pixels qui donne un résultat faux, sans aucune erreur.</div>
+    <div class="eq" data-at="4"><b>Adoucir</b> une image en faisant la moyenne des pixels voisins : un premier flou.</div>
+  </div>
+  <div class="keep" data-at="5" style="margin-top:34px">Notre méthode : <b>d’abord l’idée et un exemple</b>, ensuite <b>la définition précise</b>, avec ses formules.</div>
+  <aside class="notes">Annoncer la forme de la séance : trois chapitres de cours avec de petits exercices interactifs, puis un TP en Python (sujet tp.html) ; pendant le cours, les étudiants manipulent déjà dans les simulateurs. Rassurer : aucun prérequis en traitement d’image, seulement un peu de Python (un rappel est prévu). Insister sur la méthode : idée, exemple, puis formalisation.</aside>
+</section>
+
+<section class="slide" data-scene="5" data-ch="R" data-chname="Rappel : comment une machine voit">
+  <h2 class="title">Comment une machine « voit »</h2>
+  <div class="sc-stage">
+    <div data-build="pipeline"></div>
+    <div class="sc-cap">
+      <div data-at="0" data-until="0">Le monde réel envoie de la <b>lumière</b> : des objets, des couleurs, des mouvements.</div>
+      <div data-at="1" data-until="1">Une <b>caméra</b> mesure cette lumière avec un <span class="term" data-k="capteur">capteur</span>, une puce sensible à la lumière. Elle ne « comprend » rien.</div>
+      <div data-at="2" data-until="2">Le résultat est une <b>image numérique</b> : une <b>grille de nombres</b>. C’est tout ce que reçoit l’ordinateur.</div>
+      <div data-at="3" data-until="3">Un <b>algorithme</b>, c’est-à-dire un programme, calcule à partir de ces nombres : il les transforme, les compare, les mesure.</div>
+      <div data-at="4" data-until="4">Il en tire une <b>décision</b> : un contour, un objet reconnu, une distance, une alerte.</div>
+      <div data-at="5">La <span class="term" data-k="vision">vision par ordinateur</span>, c’est <b>tout ce qui vient après la caméra</b>. Aujourd’hui : l’image elle-même, puis une première façon de la transformer.</div>
+    </div>
+  </div>
+  <aside class="notes">Une seule diapositive, cinq clics. À chaque clic, une impulsion passe d’une boîte à la suivante. Au dernier clic, l’accolade montre le périmètre du cours. Insister sur l’idée centrale : l’ordinateur ne reçoit que des nombres.</aside>
+</section>
+
+<section class="slide" data-ch="R" data-chname="Rappel : comment une machine voit">
+  <h2 class="title">Question de contrôle</h2>
+  <div id="qR" style="max-width:1560px"></div>
+</section>
+
+<!-- ============ CHAPITRE 1 ============ -->
+<section class="slide divider" data-n="1">
+  <div class="plate pair"><img src="../assets/logo-ensias.png" alt="ENSIAS"><span class="vs"></span><img src="../assets/logo-um5.png" alt="Université Mohammed V de Rabat"></div>
+  <div class="big">1</div>
+  <div class="eyebrow">Chapitre 1 · 35 min</div>
+  <h2>Une image, ce sont des nombres</h2>
+  <div class="q">Nous voyons une maison, un soleil, un arbre. L’ordinateur, lui, ne reçoit que des nombres. <b>Lesquels, et comment sont-ils rangés ?</b></div>
+</section>
+
+<section class="slide" data-scene="3" data-hook="pixzoom" data-ch="1" data-chname="Une image, ce sont des nombres">
+  <h2 class="title">Zoomons dans une image</h2>
+  <div class="sc-stage">
+    <div data-build="pixzoom"></div>
+    <div class="sc-cap" style="min-height:130px">
+      <div data-at="0" data-until="0">Voici une image. Elle paraît lisse, continue. Regardons de plus près.</div>
+      <div data-at="1" data-until="1">Encadrons une toute petite zone : <b>12 carrés de large, 8 de haut</b>.</div>
+      <div data-at="2" data-until="2">Agrandie, la zone révèle de petits carrés : les <span class="term" data-k="pixel">pixels</span> (de l’anglais « picture element »). Chacun n’a <b>qu’une seule couleur</b>, uniforme.</div>
+      <div data-at="3">Passons en gris : chaque pixel est remplacé par <b>un nombre</b>, sa <span class="term" data-k="luminosite">luminosité</span> (à quel point il est clair). <b>L’ordinateur ne voit que ces nombres.</b></div>
+    </div>
+  </div>
+  <aside class="notes">Quatre clics. L’image est dessinée par programme (96 × 60 pixels) puis affichée sans lissage. L’encadré orange désigne la zone agrandie : le coin du toit, avec du ciel, du toit sombre et le mur rouge. Au dernier clic, les couleurs se transforment en gris avec leur valeur numérique.</aside>
+</section>
+
+<section class="slide" data-scene="3" data-ch="1" data-chname="Une image, ce sont des nombres">
+  <h2 class="title">Un pixel gris : un nombre de 0 à 255</h2>
+  <div class="sc-stage">
+    <div data-build="graybar"></div>
+    <div class="sc-cap" style="min-height:130px">
+      <div data-at="0" data-until="0">Un pixel gris, c’est <b>un seul nombre</b> : sa luminosité, ici <b>173</b>. On parle de <span class="term" data-k="niveaugris">niveau de gris</span>.</div>
+      <div data-at="1" data-until="1"><b>0</b> est le noir, <b>255</b> est le blanc, et tous les gris entre les deux : <b>256 valeurs</b> possibles. Pourquoi 255 ?</div>
+      <div data-at="2" data-until="2">Un <span class="term" data-k="bit">bit</span> est un interrupteur : <b>0 ou 1</b>. Un <span class="term" data-k="octet">octet</span> est un groupe de <b>8 bits</b>. Ici 173 s’écrit <span class="mono">10101101</span>.</div>
+      <div data-at="3">8 interrupteurs à 2 positions : 2 × 2 × … × 2 (8 fois) = 2⁸ = <b>256 combinaisons</b>, donc les nombres de <b>0 à 255</b>. Un pixel gris tient dans <b>un octet</b>.</div>
+    </div>
+  </div>
+  <aside class="notes">Ne pas détailler la conversion binaire : l’objectif est seulement de retenir qu’un pixel gris tient sur un octet, donc entre 0 et 255. Ce point servira au chapitre 2, pour comprendre le débordement.</aside>
+</section>
+
+<section class="slide" data-scene="2" data-ch="1" data-chname="Une image, ce sont des nombres">
+  <h2 class="title">Où est un pixel ? Ligne, puis colonne</h2>
+  <div class="sc-stage">
+    <div data-build="coords"></div>
+    <div class="sc-cap" style="min-height:130px">
+      <div data-at="0" data-until="0">Les pixels sont rangés en <b>lignes</b> (horizontales) et en <b>colonnes</b> (verticales). On les numérote <b>à partir de 0</b>, depuis le coin <b>en haut à gauche</b>.</div>
+      <div data-at="1" data-until="1">On désigne un pixel par sa <b>ligne</b>, puis sa <b>colonne</b>. On note <b>I</b> l’image : <span class="mono">I(2, 5) = 192</span> se lit « la valeur de l’image en ligne 2, colonne 5 ».</div>
+      <div data-at="2">Attention : on écrit <b>(ligne, colonne)</b>, pas (x, y). La ligne descend comme y, la colonne avance comme x.</div>
+    </div>
+  </div>
+  <aside class="notes">Piège fréquent : écrire I(x, y) par habitude des mathématiques. Poser la question juste après : « Où est I(4, 1) ? »</aside>
+</section>
+
+<section class="slide" data-ch="1" data-chname="Une image, ce sont des nombres">
+  <h2 class="title">Question éclair</h2>
+  <div id="qCoord" style="max-width:1560px"></div>
+</section>
+
+<section class="slide" data-ch="1" data-chname="Une image, ce sont des nombres">
+  <h2 class="title">À vous : explorer les pixels</h2>
+  <div class="obj">
+    <div class="panel"><span class="tag">Objectif</span><div>Voir qu’une image n’est qu’un <b>tableau de nombres</b>.</div></div>
+    <div class="panel"><span class="tag">À observer</span><div>La <b>valeur</b> d’un pixel, sa <b>position</b> (ligne, colonne) et son niveau de gris.</div></div>
+    <div class="panel"><span class="tag">À essayer</span><div><b>Prédisez</b> : que verra-t-on si l’on masque les nombres ? Puis mettez un pixel à 255.</div></div>
+  </div>
+  <div id="sim-pix" class="step gate"></div>
+  <aside class="notes">Laisser 3 à 4 minutes. Question à poser : « Si je masque les nombres, qu’est-ce qui reste ? » Réponse attendue : l’image, la même. Les nombres et l’image sont une seule et même chose.</aside>
+</section>
+
+<section class="slide" data-scene="2" data-ch="1" data-chname="Une image, ce sont des nombres">
+  <h2 class="title">Définition : une image en niveaux de gris</h2>
+  <div class="fdef">
+    <div class="def" data-t="Définition" data-at="0">
+      <p>Une image en niveaux de gris, de <b>H</b> lignes et <b>L</b> colonnes, est un tableau de nombres entiers (sans virgule) :</p>
+      <div class="fm">0 ≤ I(<i>i</i>, <i>j</i>) ≤ 255</div>
+    </div>
+    <div class="def" data-t="Lecture des symboles" data-at="1">
+      <p><b><i>i</i></b> est le numéro de ligne, de <b>0 à H − 1</b>. <b><i>j</i></b> est le numéro de colonne, de <b>0 à L − 1</b>.<br>La valeur I(<i>i</i>, <i>j</i>) est un entier compris entre 0 et 255.</p>
+    </div>
+    <div class="def" data-t="Résolution" data-at="2">
+      <p>L’image compte <b>H × L pixels</b>. Sa <span class="term" data-k="resolution">résolution</span> s’écrit <b>largeur × hauteur</b> : une image 640 × 480 a 640 colonnes et 480 lignes. Alors <i>i</i> va de 0 à 479 et <i>j</i> de 0 à 639.</p>
+    </div>
+  </div>
+  <aside class="notes">Moment de formalisation : on reprend, avec des symboles, ce que les étudiants viennent d’observer dans le simulateur. Insister sur « de 0 à H − 1 » : la dernière ligne porte le numéro H − 1, pas H. La résolution se donne en largeur × hauteur, alors que les indices se donnent en (ligne, colonne) : c’est une source de confusion à signaler.</aside>
+</section>
+
+<section class="slide" data-ch="1" data-chname="Une image, ce sont des nombres">
+  <h2 class="title">Question éclair</h2>
+  <div id="qDef" style="max-width:1560px"></div>
+</section>
+
+<section class="slide" data-ch="1" data-chname="Une image, ce sont des nombres">
+  <h2 class="title">Une couleur, c’est trois nombres</h2>
+  <p class="sub">Un pixel couleur mélange de la lumière rouge, verte et bleue (on écrit <b>RVB</b>). Chacune de ces couches s’appelle un <span class="term" data-k="canal">canal</span>.</p>
+  <div class="grid3" style="margin-top:6px">
+    <div class="panel step" style="border-top:10px solid var(--c-r)"><h3>Rouge</h3>un nombre de 0 à 255<br><span class="muted">0 : pas de rouge · 255 : rouge maximal</span></div>
+    <div class="panel step" style="border-top:10px solid var(--c-g)"><h3>Vert</h3>un nombre de 0 à 255<br><span class="muted">0 : pas de vert · 255 : vert maximal</span></div>
+    <div class="panel step" style="border-top:10px solid var(--c-b)"><h3>Bleu</h3>un nombre de 0 à 255<br><span class="muted">0 : pas de bleu · 255 : bleu maximal</span></div>
+  </div>
+  <div class="keep step">Un pixel couleur = <b>3 octets</b> : un octet par canal. Une image couleur contient donc <b>3 fois plus de nombres</b> qu’une image grise.</div>
+  <aside class="notes">Trois clics pour les trois canaux, un quatrième pour la conclusion. Ne pas parler d’autres espaces de couleur (HSV, etc.) : ils viendront plus tard.</aside>
+</section>
+
+<section class="slide" data-ch="1" data-chname="Une image, ce sont des nombres">
+  <h2 class="title">À vous : mélanger les trois canaux</h2>
+  <div class="obj">
+    <div class="panel"><span class="tag">Objectif</span><div>Voir comment <b>trois nombres</b> fabriquent une couleur.</div></div>
+    <div class="panel"><span class="tag">À observer</span><div>Le <b>triplet</b> de nombres (rouge, vert, bleu) et la couleur qu’il fabrique.</div></div>
+    <div class="panel"><span class="tag">À essayer</span><div><b>Prédisez</b> la couleur de <span class="mono">(255, 255, 0)</span>, puis de <span class="mono">(0, 255, 255)</span>, puis de <span class="mono">(255, 255, 255)</span>.</div></div>
+  </div>
+  <div id="sim-rgb" class="step gate"></div>
+  <aside class="notes">Réponses : (255, 255, 0) est du jaune (rouge + vert), (0, 255, 255) du cyan (vert + bleu), (255, 255, 255) du blanc. Ne pas parler d’OpenCV ni de l’ordre BVR ici : ils sont introduits au chapitre 2.</aside>
+</section>
+
+<section class="slide" data-scene="2" data-ch="1" data-chname="Une image, ce sont des nombres">
+  <h2 class="title">Définition : une image en couleur</h2>
+  <div class="fdef">
+    <div class="def" data-t="Définition" data-at="0">
+      <p>Dans une image en couleur, chaque pixel contient <b>trois nombres</b>, un par canal : rouge (<b>R</b>), vert (<b>V</b>), bleu (<b>B</b>).</p>
+      <div class="fm">I(<i>i</i>, <i>j</i>) = ( <b>R</b>, <b>V</b>, <b>B</b> ), chacun dans {0, 1, …, 255}</div>
+    </div>
+    <div class="def" data-t="Exemple" data-at="1">
+      <p>I(2, 5) = (220, 120, 40) : beaucoup de rouge, un peu de vert, très peu de bleu. C’est un <b>orange</b> <span style="display:inline-block;width:50px;height:50px;background:rgb(220,120,40);border:3px solid var(--head);border-radius:10px;vertical-align:middle;margin-left:10px"></span></p>
+    </div>
+    <div class="def" data-t="Conséquence" data-at="2">
+      <p>Une image couleur est <b>un empilement de trois tableaux</b> de même taille H × L : un pour le rouge, un pour le vert, un pour le bleu. Elle contient H × L × 3 nombres.</p>
+    </div>
+  </div>
+  <aside class="notes">Même démarche que pour le gris : on formalise ce qu’ils viennent de manipuler. L’exemple (220, 120, 40) sera retrouvé au chapitre 2, écrit à l’envers [40, 120, 220] par OpenCV : garder la surprise pour ce moment-là. La dernière boîte prépare l’idée d’empilement de tableaux du chapitre 2.</aside>
+</section>
+
+<section class="slide" data-scene="3" data-ch="1" data-chname="Une image, ce sont des nombres">
+  <h2 class="title">Combien d’octets pour une image ?</h2>
+  <div class="fdef" style="margin-top:12px">
+    <div class="def" data-t="Formule" data-at="0">
+      <p>Taille d’une image = <b>H × L × c</b> octets, où <b>c</b> est le nombre de canaux : <b>1</b> en gris, <b>3</b> en couleur.</p>
+    </div>
+  </div>
+  <div class="eqbox" style="margin-top:22px">
+    <div class="eq" data-at="1" data-until="3">Gris, 640 × 480 : <span class="mono">640 × 480 × 1 = <b>307 200</b></span> octets (environ 300 Ko).</div>
+    <div class="eq" data-at="2" data-until="3">Couleur, 640 × 480 : <span class="mono">640 × 480 × 3 = <b>921 600</b></span> octets (environ 900 Ko).</div>
+    <div class="eq" data-at="3">Une vidéo est une suite d’images. À 30 images par seconde : <span class="mono">921 600 × 30 ≈ <b>28 millions</b></span> d’octets par seconde.</div>
+  </div>
+  <div class="sc-cap" style="min-height:90px;margin-top:20px">
+    <div data-at="3">Un algorithme de vision doit traiter <b>des millions de nombres</b> à chaque seconde : voilà pourquoi la vitesse compte. (1 Ko = 1 000 octets.)</div>
+  </div>
+  <aside class="notes">Formule d’abord, puis deux applications numériques. Le dernier clic donne l’ordre de grandeur qui motive l’efficacité des algorithmes. Ko = kilooctet.</aside>
+</section>
+
+<section class="slide" data-scene="5" data-ch="1" data-chname="Une image, ce sont des nombres">
+  <h2 class="title">Ce que nous savons maintenant</h2>
+  <ul class="rec">
+    <li data-at="1">Une image est une <b>grille de nombres</b> : les <span class="term" data-k="pixel">pixels</span>.</li>
+    <li data-at="2">Un pixel gris est un nombre de <b>0 à 255</b> : un octet (8 bits).</li>
+    <li data-at="3">Un pixel couleur a <b>trois canaux</b> : rouge, vert, bleu.</li>
+    <li data-at="4">Un pixel se désigne par <b>I(ligne, colonne)</b>, en comptant depuis 0 en haut à gauche.</li>
+    <li data-at="5">Une image occupe <b>H × L × c</b> octets.</li>
+  </ul>
+</section>
+
+<section class="slide" data-ch="1" data-chname="Une image, ce sont des nombres">
+  <h2 class="title">Question 1</h2>
+  <div id="q1" style="max-width:1560px"></div>
+</section>
+
+<!-- ============ CHAPITRE 2 ============ -->
+<section class="slide divider" data-n="2">
+  <div class="plate pair"><img src="../assets/logo-ensias.png" alt="ENSIAS"><span class="vs"></span><img src="../assets/logo-um5.png" alt="Université Mohammed V de Rabat"></div>
+  <div class="big">2</div>
+  <div class="eyebrow">Chapitre 2 · 60 min</div>
+  <h2>Manipuler des pixels en Python</h2>
+  <div class="q">Une image est un tableau de nombres. <b>Comment la lire et la modifier avec un programme ?</b> D’abord un petit rappel de Python.</div>
+</section>
+
+<section class="slide" data-scene="3" data-ch="2" data-chname="Manipuler des pixels en Python">
+  <h2 class="title">Petit rappel Python (1/2)</h2>
+  <div class="cdx" data-build="codeexp">
+    <div class="cdx-code">
+      <div class="cl" data-at="0">x = 5</div>
+      <div class="cl" data-at="0">nom = "photo.jpg"</div>
+      <div class="cl" data-at="1"> </div>
+      <div class="cl" data-at="1">print(x)          # affiche 5</div>
+      <div class="cl" data-at="2"> </div>
+      <div class="cl" data-at="2">y = abs(-3)       # y vaut 3</div>
+      <div class="cl" data-at="3"> </div>
+      <div class="cl" data-at="3"># une ligne qui commence par # est ignorée</div>
+    </div>
+    <div class="cdx-exp">
+      <div class="cx" data-at="0" data-until="0">Une <span class="term" data-k="variable">variable</span> est un <b>nom</b> collé sur une valeur. Le signe <code>=</code> veut dire « range la valeur à droite dans le nom à gauche », et non « est égal à ». Un texte s’écrit entre <b>guillemets</b>.</div>
+      <div class="cx" data-at="1" data-until="1"><code>print</code> est une <span class="term" data-k="fonction">fonction</span> : un petit programme qui a un nom. Celle-ci <b>affiche</b> à l’écran ce qu’on lui donne entre parenthèses.</div>
+      <div class="cx" data-at="2" data-until="2">Pour <b>appeler</b> une fonction : son nom, puis des parenthèses avec ses <span class="term" data-k="argument">arguments</span>, les valeurs qu’on lui donne. <code>abs</code> donne la valeur absolue. Le résultat peut être rangé dans une variable.</div>
+      <div class="cx" data-at="3">Tout ce qui suit un <code>#</code> est un <b>commentaire</b> : Python l’ignore. Il sert à expliquer le code à celui qui le lit.</div>
+    </div>
+  </div>
+  <aside class="notes">Rappel volontairement lent : beaucoup d’étudiants ont peu pratiqué Python. Insister sur « = range, ne compare pas », et sur la forme nom(arguments) qui reviendra pour chaque fonction d’OpenCV. Demander qui est à l’aise pour adapter la vitesse.</aside>
+</section>
+
+<section class="slide" data-scene="5" data-ch="2" data-chname="Manipuler des pixels en Python">
+  <h2 class="title">Petit rappel Python (2/2)</h2>
+  <div class="cdx" data-build="codeexp">
+    <div class="cdx-code">
+      <div class="cl" data-at="0">import math</div>
+      <div class="cl" data-at="1">r = math.sqrt(16)   # 4.0</div>
+      <div class="cl" data-at="2"> </div>
+      <div class="cl" data-at="2">c = (0, 0, 255)</div>
+      <div class="cl" data-at="3">print(c[0])         # 0</div>
+      <div class="cl" data-at="4"> </div>
+      <div class="cl" data-at="4">n = [10, 20, 30, 40, 50]</div>
+      <div class="cl" data-at="5">print(n[1:3])       # [20, 30]</div>
+    </div>
+    <div class="cdx-exp">
+      <div class="cx" data-at="0" data-until="0"><code>import</code> charge une <span class="term" data-k="bibliotheque">bibliothèque</span> : un ensemble de fonctions déjà écrites par d’autres. Ici <code>math</code>, pour les calculs. On n’écrit pas tout soi-même.</div>
+      <div class="cx" data-at="1" data-until="1">Une fonction d’une bibliothèque s’appelle avec un <b>point</b> : <code>math.sqrt(16)</code> = « la fonction <code>sqrt</code> (racine carrée) de <code>math</code> ».</div>
+      <div class="cx" data-at="2" data-until="2">Entre parenthèses, plusieurs valeurs forment un <span class="term" data-k="tuple">tuple</span> : ici trois nombres. Entre crochets, ce serait une <span class="term" data-k="liste">liste</span>.</div>
+      <div class="cx" data-at="3" data-until="3">Les crochets <code>[ ]</code> lisent un élément : <code>c[0]</code> est le <b>premier</b>. On compte à partir de <b>0</b> : le dernier de trois est <code>c[2]</code>.</div>
+      <div class="cx" data-at="4" data-until="4">Une liste de cinq nombres. Ses numéros (indices) vont de 0 à 4.</div>
+      <div class="cx" data-at="5"><code>n[1:3]</code> est une <span class="term" data-k="tranche">tranche</span> : du numéro 1 jusqu’au numéro 3 <b>exclu</b>. On obtient donc <code>[20, 30]</code>.</div>
+    </div>
+  </div>
+  <aside class="notes">Ce sont les seules notions de Python dont on a besoin aujourd’hui : appeler une fonction, utiliser une bibliothèque avec le point, et les crochets avec indices à partir de 0 et tranche à fin exclue. Le reste sera expliqué au fur et à mesure.</aside>
+</section>
+
+<section class="slide" data-ch="2" data-chname="Manipuler des pixels en Python">
+  <h2 class="title">Question éclair</h2>
+  <div id="qPy" style="max-width:1560px"></div>
+</section>
+
+<section class="slide" data-scene="4" data-ch="2" data-chname="Manipuler des pixels en Python">
+  <h2 class="title">Un tableau de nombres en Python : NumPy</h2>
+  <div class="cdx" data-build="codeexp">
+    <div class="cdx-code">
+      <div class="cl" data-at="0">import numpy as np</div>
+      <div class="cl" data-at="1"> </div>
+      <div class="cl" data-at="1">a = np.array([[10, 20, 30], [40, 50, 60]])</div>
+      <div class="cl" data-at="2">print(a.shape)    # (2, 3)</div>
+      <div class="cl" data-at="3">print(a[1, 2])     # 60</div>
+      <div class="cl" data-at="4">print(a[0, 1:3])   # [20 30]</div>
+    </div>
+    <div class="cdx-exp">
+      <div class="cx" data-at="0" data-until="0"><span class="term" data-k="numpy">NumPy</span> est la bibliothèque Python des <span class="term" data-k="tableau">tableaux</span> de nombres. <code>as np</code> lui donne un <b>nom court</b> : ses fonctions s’écriront <code>np.quelquechose(...)</code>.</div>
+      <div class="cx" data-at="1" data-until="1"><code>np.array</code> fabrique un tableau à partir d’une <b>liste de listes</b> : chaque petite liste est une <b>ligne</b>. Ici <b>2 lignes de 3 nombres</b> : une grille, comme une toute petite image I.</div>
+      <div class="cx" data-at="2" data-until="2"><code>a.shape</code> : le <b>point</b> lit une information sur <code>a</code>. La <span class="term" data-k="shape">forme</span> est un tuple (nombre de lignes, nombre de colonnes) : <b>(2, 3)</b>.</div>
+      <div class="cx" data-at="3" data-until="3"><code>a[1, 2]</code> : ligne 1, colonne 2, en comptant depuis 0. C’est exactement l’écriture <b>I(1, 2)</b> du chapitre 1. La valeur est <b>60</b>.</div>
+      <div class="cx" data-at="4"><code>a[0, 1:3]</code> : ligne 0, colonnes 1 à 2 (la fin 3 est exclue) : <b>[20 30]</b>. Une tranche marche aussi sur les tableaux.</div>
+    </div>
+  </div>
+  <aside class="notes">Faire le lien explicite avec la définition formelle du chapitre 1 : I(i, j) devient a[i, j]. Une image en niveaux de gris sera exactement un tableau de ce type, mais beaucoup plus grand.</aside>
+</section>
+
+<section class="slide" data-scene="3" data-ch="2" data-chname="Manipuler des pixels en Python">
+  <h2 class="title">Ouvrir une image en Python</h2>
+  <div class="cdx" data-build="codeexp">
+    <div class="cdx-code">
+      <div class="cl" data-at="0">import cv2</div>
+      <div class="cl" data-at="1"> </div>
+      <div class="cl" data-at="1">img = cv2.imread("photo.jpg")</div>
+      <div class="cl" data-at="2"> </div>
+      <div class="cl" data-at="2">print(img.shape)   # (480, 640, 3)</div>
+      <div class="cl" data-at="3">print(img.dtype)   # uint8</div>
+    </div>
+    <div class="cdx-exp">
+      <div class="cx" data-at="0" data-until="0"><span class="term" data-k="opencv">OpenCV</span> est la bibliothèque de vision par ordinateur. En Python, on l’importe sous le nom <code>cv2</code> : toutes ses fonctions s’écriront <code>cv2.quelquechose(...)</code>.</div>
+      <div class="cx" data-at="1" data-until="1"><code>cv2.imread("photo.jpg")</code> appelle la fonction <code>imread</code> (« image read », lire une image). Son argument est le <b>nom du fichier</b>, entre guillemets. L’image est rangée dans la variable <code>img</code> : c’est un <b>tableau NumPy</b>, donc un tableau de nombres.</div>
+      <div class="cx" data-at="2" data-until="2"><code>img.shape</code> est la forme du tableau : <b>480 lignes, 640 colonnes, 3 canaux</b>. Le « 3 » dit que l’image est en couleur. <code>print</code> l’affiche.</div>
+      <div class="cx" data-at="3"><code>img.dtype</code> (« data type ») donne le <b>type</b> des nombres : <span class="term" data-k="uint8">uint8</span>. Le « u » veut dire <i>unsigned</i> (jamais négatif), « int » entier, « 8 » 8 bits : un octet, de 0 à 255. Retenez ce mot : il va compter.</div>
+    </div>
+  </div>
+  <aside class="notes">Le code est volontairement très court. Insister : après imread, il n’y a plus de « fichier image », seulement un tableau NumPy. Pour afficher, on utilisera cv2.imshow dès la séance 2.</aside>
+</section>
+
+<section class="slide" data-scene="2" data-ch="2" data-chname="Manipuler des pixels en Python">
+  <h2 class="title">L’image devient un tableau</h2>
+  <div class="sc-stage">
+    <div data-build="array3d"></div>
+    <div class="sc-cap" style="min-height:130px">
+      <div data-at="0" data-until="0">Une image grise est un tableau à <b>deux indices</b> : ligne, colonne. Sa forme : <code>shape = (4, 6)</code>, soit 4 lignes et 6 colonnes.</div>
+      <div data-at="1" data-until="1">Une image couleur <b>empile trois tableaux</b>, un par canal : <code>shape = (4, 6, 3)</code>. OpenCV les range dans l’ordre <b>Bleu, Vert, Rouge</b> (<span class="term" data-k="bvr">BVR</span>) : l’inverse de RVB.</div>
+      <div data-at="2">Un pixel est la <b>liste de ses trois valeurs</b>. Ici <code>img[2, 5]</code> vaut <code>[40, 120, 220]</code> : le même orange que <b>(220, 120, 40)</b> en RVB, écrit à l’envers.</div>
+    </div>
+  </div>
+  <aside class="notes">Premier contact avec l’ordre BVR. Le pixel affiché est bien un orange : B = 40, V = 120, R = 220. On retrouve l’exemple (220, 120, 40) du chapitre 1. Si un étudiant lit le triplet comme du RVB, il croira que c’est un bleu : c’est exactement l’erreur à éviter. L’ordre BVR est une convention historique d’OpenCV : on n’a pas à la justifier, il faut seulement la connaître.</aside>
+</section>
+
+<section class="slide" data-scene="3" data-ch="2" data-chname="Manipuler des pixels en Python">
+  <h2 class="title">Lire et modifier des pixels</h2>
+  <div class="cdx" data-build="codeexp">
+    <div class="cdx-code">
+      <div class="cl" data-at="0">valeur = img[2, 5]</div>
+      <div class="cl" data-at="1">img[2, 5] = (0, 0, 255)</div>
+      <div class="cl" data-at="2">zone = img[50:100, 30:80]</div>
+      <div class="cl" data-at="3">img[0:20, :] = 0</div>
+    </div>
+    <div class="cdx-exp">
+      <div class="cx" data-at="0" data-until="0"><b>Lire</b> : entre crochets, la <b>ligne</b> puis la <b>colonne</b> (2 et 5, en comptant depuis 0). Le résultat est la liste <code>[B, V, R]</code> du pixel, rangée dans la variable <code>valeur</code>.</div>
+      <div class="cx" data-at="1" data-until="1"><b>Écrire</b> : mettre les crochets à gauche du <code>=</code> <b>modifie</b> l’image. On donne un tuple de trois valeurs, dans l’ordre <b>bleu, vert, rouge</b>. Ici <code>(0, 0, 255)</code> : un pixel <b>rouge</b> pur.</div>
+      <div class="cx" data-at="2" data-until="2"><b>Découper une zone</b> : <code>50:100</code> signifie « des lignes 50 à 99 » (la tranche s’arrête <b>avant</b> 100), et <code>30:80</code> « des colonnes 30 à 79 ». La virgule sépare les lignes des colonnes.</div>
+      <div class="cx" data-at="3"><b>Modifier toute une zone d’un coup</b> : <code>:</code> veut dire « toutes les colonnes ». Les 20 premières lignes passent à 0 : une <b>bande noire</b> en haut de l’image.</div>
+    </div>
+  </div>
+  <aside class="notes">Si le temps le permet, demander de prédire l’effet de chaque ligne avant de la révéler. Pas de boucle sur les pixels : on montre tout de suite l’écriture globale de NumPy, c’est ce qui rend le code court et rapide.</aside>
+</section>
+
+<section class="slide" data-scene="3" data-ch="2" data-chname="Manipuler des pixels en Python">
+  <h2 class="title">Modifier toute l’image d’un coup</h2>
+  <div class="cdx" data-build="codeexp">
+    <div class="cdx-code">
+      <div class="cl" data-at="0">res = 255 - img</div>
+      <div class="cl" data-at="1">gris = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)</div>
+      <div class="cl" data-at="2">res = (gris &gt; 128) * 255</div>
+    </div>
+    <div class="cdx-exp">
+      <div class="cx" data-at="0" data-until="0"><b>Le négatif.</b> Un calcul avec l’image entière s’applique à <b>tous les pixels à la fois</b> : 0 devient 255, 255 devient 0, 100 devient 155. Pas besoin de les parcourir un par un.</div>
+      <div class="cx" data-at="1" data-until="1"><b>Passer en gris.</b> <code>cv2.cvtColor</code> (« convert color ») reçoit <b>deux arguments</b> : l’image, puis un code qui dit quelle conversion faire. <code>COLOR_BGR2GRAY</code> se lit « de BVR vers gris ». Les trois canaux sont mélangés en <b>un seul nombre</b> par pixel.</div>
+      <div class="cx" data-at="2"><b>Seuiller</b> : <code>gris &gt; 128</code> compare chaque pixel à 128 et donne vrai ou faux. Multiplier par 255 transforme vrai en <b>255</b> (blanc) et faux en <b>0</b> (noir). C’est le <span class="term" data-k="seuillage">seuillage</span> : une image en noir et blanc.</div>
+    </div>
+  </div>
+  <aside class="notes">Remarque pour plus tard : (gris &gt; 128) * 255 est un tableau d’entiers 64 bits. Pour l’afficher ou l’enregistrer avec OpenCV, le convertir en uint8 : ((gris &gt; 128) * 255).astype(np.uint8). La diapositive suivante formalise ces trois opérations.</aside>
+</section>
+
+<section class="slide" data-scene="2" data-ch="2" data-chname="Manipuler des pixels en Python">
+  <h2 class="title">En mathématiques : trois opérations</h2>
+  <div class="fdef" style="gap:26px">
+    <div class="def" data-t="Négatif" data-at="0">
+      <p>On calcule une nouvelle image <b>I′</b> (se lit « I prime »), pixel par pixel :</p>
+      <div class="fm sm">I′(<i>i</i>, <i>j</i>) = 255 − I(<i>i</i>, <i>j</i>)</div>
+    </div>
+    <div class="def" data-t="Niveau de gris" data-at="1">
+      <p>Chaque canal compte avec un <b>poids</b> différent, un nombre par lequel on le multiplie (leur total vaut 1). Le vert pèse le plus : l’œil y est le plus sensible.</p>
+      <div class="fm sm">G(<i>i</i>, <i>j</i>) = 0,299 × <b>R</b> + 0,587 × <b>V</b> + 0,114 × <b>B</b></div>
+    </div>
+    <div class="def" data-t="Seuillage" data-at="2">
+      <p>Avec un <b>seuil</b> <i>s</i> (ici 128) : blanc si le pixel dépasse le seuil, noir sinon.</p>
+      <div class="fm sm">I′(<i>i</i>, <i>j</i>) = 255 si I(<i>i</i>, <i>j</i>) &gt; <i>s</i>, et 0 sinon</div>
+    </div>
+  </div>
+  <aside class="notes">Formalisation de ce qui vient d’être codé. Vérifier avec un pixel : (R, V, B) = (220, 120, 40) donne G = 65,8 + 70,4 + 4,6 = 140,8 soit environ 141. La conversion de cvtColor arrondit le résultat.</aside>
+</section>
+
+<section class="slide" data-scene="5" data-ch="2" data-chname="Manipuler des pixels en Python">
+  <h2 class="title">Le piège : 250 + 10 = 4</h2>
+  <div class="sc-stage">
+    <div data-build="overflow"></div>
+    <div class="sc-cap" style="min-height:130px">
+      <div data-at="0" data-until="0">Un canal de pixel est un <span class="term" data-k="uint8">uint8</span> : 8 bits, de 0 à 255. Prenons un pixel très clair : <b>250</b>.</div>
+      <div data-at="1" data-until="1">On veut <b>éclaircir</b> l’image et on ajoute <b>10</b> à tous les pixels, avec <code>img + 10</code>.</div>
+      <div data-at="2" data-until="2">Le résultat est 260 : il demande <b>9 bits</b>. Or un octet n’en a que 8 : <b>le bit de gauche est perdu</b>. C’est un <span class="term" data-k="debordement">débordement</span>.</div>
+      <div data-at="3" data-until="3">Il reste <b>00000100</b>, soit <b>4</b>. Les zones les plus claires deviennent <b>presque noires</b> ! Python n’affiche aucune erreur.</div>
+      <div data-at="4" data-until="4">La parade est la <span class="term" data-k="saturation">saturation</span> : bloquer le résultat à <b>255</b> au lieu de déborder, soit 250 + 10 = 255. Il faut une fonction qui fasse le calcul <b>puis</b> limite le résultat.</div>
+      <div data-at="5">OpenCV la fournit : <code>cv2.convertScaleAbs(img, alpha=1, beta=10)</code>. Pour chaque pixel elle calcule <b>alpha × pixel + beta</b>, puis limite à 255. <code>alpha</code> est un nombre par lequel on <b>multiplie</b> (1 = inchangé) ; <code>beta</code> est un nombre que l’on <b>ajoute</b> (10 = éclaircir de 10).</div>
+    </div>
+  </div>
+  <aside class="notes">C’est le piège central de la séance, l’équivalent d’une erreur silencieuse : aucun message, un résultat faux. La diapositive suivante donne l’écriture mathématique du débordement (modulo 256) et de la saturation.</aside>
+</section>
+
+<section class="slide" data-scene="2" data-ch="2" data-chname="Manipuler des pixels en Python">
+  <h2 class="title">En mathématiques : débordement et saturation</h2>
+  <div class="fdef" style="gap:26px">
+    <div class="def" data-t="Débordement" data-at="0">
+      <p>Sur 8 bits, un résultat <i>r</i> est rangé sous la forme <b><i>r</i> mod 256</b> : le <span class="term" data-k="modulo">reste de la division</span> de <i>r</i> par 256.</p>
+      <div class="fm sm">250 + 10 = 260 → 260 mod 256 = <b>4</b></div>
+    </div>
+    <div class="def" data-t="Saturation" data-at="1">
+      <p>On limite le résultat à 255 : on prend le <b>plus petit</b> des deux nombres <i>r</i> et 255.</p>
+      <div class="fm sm">min(260, 255) = <b>255</b></div>
+    </div>
+    <div class="def" data-t="Vers le bas aussi" data-at="2">
+      <p>5 − 10 = −5 n’existe pas en uint8 : le modulo donne −5 mod 256 = <b>251</b> (un pixel presque blanc !), alors que la saturation donne max(−5, 0) = <b>0</b> (noir), le plus <b>grand</b> des deux nombres.</p>
+    </div>
+  </div>
+  <aside class="notes">Le modulo est le comportement de NumPy en uint8. La saturation est ce qu’on veut presque toujours pour des images. Vérifier la compréhension : « Et 200 + 100 ? » (300 mod 256 = 44 ; saturé : 255).</aside>
+</section>
+
+<section class="slide" data-scene="2" data-ch="2" data-chname="Manipuler des pixels en Python">
+  <h2 class="title">Pourquoi convertScaleAbs corrige le problème</h2>
+  <div class="cmp" style="margin-top:20px">
+    <div class="side bad" data-at="0">
+      <h3><span class="mono">img + 10</span></h3>
+      <p>Le calcul est fait <b>directement en uint8</b> : 8 bits, pas plus.</p>
+      <p>250 + 10 = 260 demande 9 bits : le bit de gauche est <b>perdu</b>.</p>
+      <p>Résultat : <b class="bad">4</b>.</p>
+    </div>
+    <div class="side good" data-at="1">
+      <h3><span class="mono">convertScaleAbs(img, 1, 10)</span></h3>
+      <p>Le calcul est fait dans un <b>type plus large</b> (plus de 8 bits), avec la place pour 260 : 1 × 250 + 10 = 260, <b>sans perte</b>.</p>
+      <p>Puis le résultat est <b>ramené entre 0 et 255</b> : tout ce qui dépasse devient 255.</p>
+      <p>Résultat : <b class="ok">255</b>.</p>
+    </div>
+  </div>
+  <div class="keep" data-at="2" style="margin-top:30px">Une bonne solution : <b>on calcule avec assez de place, puis on limite</b>. Le résultat reste une image <b>uint8</b>, et <code>alpha</code> permet aussi de changer le contraste (alpha = 1,5 multiplie chaque pixel par 1,5).</div>
+  <aside class="notes">Mise en regard directe des deux versions. Le « Abs » de convertScaleAbs signifie que la valeur absolue est prise avant la limitation : sans effet ici, car 260 est positif. Attention pour plus tard : avec un beta négatif, un résultat négatif devient positif (5 − 10 = −5 donne 5, pas 0). Pour assombrir proprement on utilisera une autre écriture, vue en séance 2.</aside>
+</section>
+
+<section class="slide" data-ch="2" data-chname="Manipuler des pixels en Python">
+  <h2 class="title">À vous : transformer une image</h2>
+  <div class="obj">
+    <div class="panel"><span class="tag">Objectif</span><div>Modifier tous les pixels d’un coup, et <b>voir le débordement</b> de ses propres yeux.</div></div>
+    <div class="panel"><span class="tag">À observer</span><div>Les zones <b>claires</b> de l’image (le soleil), et la valeur de l’exemple à 250.</div></div>
+    <div class="panel"><span class="tag">À essayer</span><div><b>Prédisez</b> : éclaircir de 60. Que devient le soleil ? Puis cochez « protéger du débordement ».</div></div>
+  </div>
+  <div id="sim-ops" class="step gate"></div>
+  <aside class="notes">Sans protection, le canal rouge du soleil (255) devient 59 : le soleil jaune se transforme en un bleu-vert sombre. Avec la protection, il reste jaune. Laisser aussi essayer « Inverser » et « Seuiller ».</aside>
+</section>
+
+<section class="slide" data-scene="5" data-ch="2" data-chname="Manipuler des pixels en Python">
+  <h2 class="title">Ce que nous savons maintenant</h2>
+  <ul class="rec">
+    <li data-at="1">En Python : une <b>variable</b>, des <b>fonctions</b> appelées avec des arguments, <code>import</code> pour une bibliothèque, et les crochets (indices depuis <b>0</b>, tranches à fin exclue).</li>
+    <li data-at="2"><code>cv2.imread</code> charge une image : un <b>tableau NumPy</b> de <code>uint8</code>. <code>img[i, j]</code> est le pixel I(i, j).</li>
+    <li data-at="3">OpenCV range les canaux en <b>BVR</b> : bleu, vert, rouge.</li>
+    <li data-at="4">Négatif <b>255 − I</b>, niveau de gris (poids 0,299 · 0,587 · 0,114), seuillage <b>I &gt; s</b>.</li>
+    <li data-at="5">En <code>uint8</code>, 250 + 10 = 4 (<b>mod 256</b>) : il faut <b>saturer</b> (min avec 255).</li>
+  </ul>
+</section>
+
+<section class="slide" data-ch="2" data-chname="Manipuler des pixels en Python">
+  <h2 class="title">Question 2</h2>
+  <div id="q2" style="max-width:1560px"></div>
+</section>
+
+<!-- ============ CHAPITRE 3 ============ -->
+<section class="slide divider" data-n="3">
+  <div class="plate pair"><img src="../assets/logo-ensias.png" alt="ENSIAS"><span class="vs"></span><img src="../assets/logo-um5.png" alt="Université Mohammed V de Rabat"></div>
+  <div class="big">3</div>
+  <div class="eyebrow">Chapitre 3 · 40 min</div>
+  <h2>Un premier filtre : le flou</h2>
+  <div class="q">Une photo prise de nuit est pleine de petits points parasites. <b>Comment les atténuer, en ne calculant que sur des nombres ?</b></div>
+</section>
+
+<section class="slide" data-scene="3" data-ch="3" data-chname="Un premier filtre : le flou">
+  <h2 class="title">Le problème : le bruit</h2>
+  <div class="sc-stage">
+    <div data-build="noise"></div>
+    <div class="sc-cap" style="min-height:130px">
+      <div data-at="0" data-until="0">Voici une <b>image idéale</b>, telle que la caméra devrait la mesurer.</div>
+      <div data-at="1" data-until="1">Une vraie caméra se trompe un peu sur chaque pixel : un peu trop clair ici, un peu trop sombre là. Ces petites erreurs aléatoires s’appellent le <span class="term" data-k="bruit">bruit</span>.</div>
+      <div data-at="2" data-until="2">Regardons un petit carré de ciel : <b>sans bruit</b>, les valeurs sont presque identiques ; <b>avec bruit</b>, elles fluctuent autour de la bonne valeur.</div>
+      <div data-at="3">Notre but : retrouver une valeur proche de la valeur idéale, sans la connaître. On a : <b>valeur mesurée = valeur idéale + bruit</b>.</div>
+    </div>
+  </div>
+  <aside class="notes">Les nombres du carré sont réels : ils sont calculés à partir de l’image de démonstration et de sa version bruitée. Le bruit réel vient du capteur, de la faible lumière, de la compression. Ici il est simulé.</aside>
+</section>
+
+<section class="slide" data-scene="2" data-ch="3" data-chname="Un premier filtre : le flou">
+  <h2 class="title">Les voisins d’un pixel</h2>
+  <div class="sc-stage">
+    <div data-build="neigh"></div>
+    <div class="sc-cap" style="min-height:130px">
+      <div data-at="0" data-until="0">Prenons un pixel quelconque, de position <b>(i, j)</b> : c’est la case orange. Que peut-on dire de ce qui l’entoure ?</div>
+      <div data-at="1" data-until="1">Autour de lui, <b>8 autres pixels</b> : ses voisins. Celui du dessus est en ligne <b>i − 1</b>, celui de droite en colonne <b>j + 1</b>, et ainsi de suite.</div>
+      <div data-at="2">On repère chaque voisin par deux <b>décalages</b> : <b>u</b> en lignes et <b>v</b> en colonnes, chacun valant −1, 0 ou +1. Le pixel et ses 8 voisins forment le <span class="term" data-k="voisinage">voisinage 3 × 3</span>.</div>
+    </div>
+  </div>
+  <aside class="notes">Bien montrer qu’un voisin est I(i + u, j + v). Cette écriture sera réutilisée dans toutes les formules suivantes : prendre le temps de la lire sur la grille. Le pixel (i, j) est lui-même le cas u = 0, v = 0.</aside>
+</section>
+
+<section class="slide" data-scene="3" data-hook="avg3" data-ch="3" data-chname="Un premier filtre : le flou">
+  <h2 class="title">Calmer un pixel grâce à ses voisins</h2>
+  <div class="sc-stage">
+    <div data-build="avg3"></div>
+    <div class="sc-cap" style="min-height:130px">
+      <div data-at="0" data-until="0">Voici un pixel et ses 8 voisins. Le pixel central vaut <b>200</b> ; ses voisins, autour de 50 : il est trop clair, c’est du bruit. Dans une image, <b>les voisins se ressemblent</b> d’habitude.</div>
+      <div data-at="1" data-until="1">Idée : remplacer le pixel par la <span class="term" data-k="moyenne">moyenne</span> de lui-même et de ses 8 voisins : la somme des 9 valeurs, divisée par 9.</div>
+      <div data-at="2" data-until="2">Le pixel vaut maintenant <b>71</b> : il ressemble à ses voisins. Le bruit est <b>atténué</b>.</div>
+      <div data-at="3">En refaisant ce calcul pour <b>chaque pixel</b> de l’image, on obtient une image plus douce : un <span class="term" data-k="flou">flou</span>. Cette façon de transformer une image s’appelle un <span class="term" data-k="filtre">filtre</span>.</div>
+    </div>
+  </div>
+  <aside class="notes">Vérification du calcul : 52+55+61+49+200+58+50+53+57 = 635 ; 635 ÷ 9 ≈ 70,6 ; arrondi à 71. Le pixel du centre passe de 200 à 71, très près de ses voisins.</aside>
+</section>
+
+<section class="slide" data-scene="1" data-ch="3" data-chname="Un premier filtre : le flou">
+  <h2 class="title">En mathématiques : la moyenne des voisins</h2>
+  <div class="fdef" style="gap:26px">
+    <div class="def" data-t="Le calcul, écrit en entier" data-at="0">
+      <p>Le nouveau pixel <b>I′(<i>i</i>, <i>j</i>)</b> est la moyenne des 9 valeurs du voisinage 3 × 3 :</p>
+      <div class="fm sm">I′(<i>i</i>, <i>j</i>) = [ I(<i>i</i>−1, <i>j</i>−1) + I(<i>i</i>−1, <i>j</i>) + … + I(<i>i</i>+1, <i>j</i>+1) ] ÷ 9</div>
+    </div>
+    <div class="def" data-t="Écriture compacte" data-at="1">
+      <div class="fm sm">I′(<i>i</i>, <i>j</i>) = <span style="display:inline-block;vertical-align:middle">1⁄9</span> <span class="sig"><small>+1</small><span>Σ</span><small><i>u</i> = −1</small></span> <span class="sig"><small>+1</small><span>Σ</span><small><i>v</i> = −1</small></span> I(<i>i</i> + <i>u</i>, <i>j</i> + <i>v</i>)</div>
+      <p style="margin-top:10px"><span class="term" data-k="somme">Σ</span> se lit « somme de » : on additionne les termes quand <i>u</i> puis <i>v</i> prennent les valeurs −1, 0 et +1. Cela fait 3 × 3 = <b>9 termes</b>.</p>
+    </div>
+  </div>
+  <aside class="notes">Faire le lien terme à terme avec la grille des voisins : le terme u = −1, v = −1 est le voisin en haut à gauche. Vérifier avec les nombres de la diapositive précédente : 635 ÷ 9 ≈ 71. Insister sur le fait que la formule compacte ne dit rien de plus que l’écriture en entier : elle est seulement plus courte.</aside>
+</section>
+
+<section class="slide" data-scene="2" data-ch="3" data-chname="Un premier filtre : le flou">
+  <h2 class="title">Et si les voisins n’avaient pas le même poids ?</h2>
+  <div class="sc-stage">
+    <div data-build="kern"></div>
+    <div class="sc-cap" style="min-height:130px">
+      <div data-at="0" data-until="0">Dans la moyenne, chaque voisin compte pareil : on le multiplie par <b>1/9</b>, puis on additionne. Ce nombre est un <span class="term" data-k="poids">poids</span> : l’importance donnée à ce voisin dans le calcul.</div>
+      <div data-at="1" data-until="1">On pourrait donner un <b>poids différent</b> à chaque voisin, par exemple faire compter davantage le pixel central : 4/16 pour lui, 2/16 pour ses voisins directs, 1/16 pour les coins.</div>
+      <div data-at="2">Avec nos 9 valeurs, ce choix donne <b>1450 ÷ 16 ≈ 91</b>, au lieu de 71 avec la moyenne : <b>le résultat dépend des poids choisis</b>.</div>
+    </div>
+  </div>
+  <aside class="notes">Calcul complet avec les poids de droite : (1×52 + 2×55 + 1×61 + 2×49 + 4×200 + 2×58 + 1×50 + 2×53 + 1×57) ÷ 16 = 1450 ÷ 16 ≈ 90,6, arrondi à 91. Le pixel central (le bruit à 200) pèse davantage, donc le résultat reste plus proche de 200 qu’avec la moyenne (71). Ne pas nommer encore la grille de poids : le mot « noyau » est introduit à la diapositive suivante. Ce second jeu de poids est une approximation d’un flou gaussien, vu en séance 2 : ne pas en parler.</aside>
+</section>
+
+<section class="slide" data-scene="3" data-ch="3" data-chname="Un premier filtre : le flou">
+  <h2 class="title">Le noyau : une grille de poids</h2>
+  <div class="sc-stage">
+    <div data-build="kdef"></div>
+    <div class="sc-cap" style="min-height:130px">
+      <div data-at="0" data-until="0">Rangeons les poids dans une grille de même forme que le voisinage (ici 3 × 3) : <b>une case par voisin</b>. Cette grille de poids s’appelle un <span class="term" data-k="noyau">noyau</span> (en anglais « kernel »).</div>
+      <div data-at="1" data-until="1">La case du voisin de décalage (u, v) contient son poids, noté <b>K(u, v)</b>. La case centrale, <b>K(0, 0)</b>, est le poids du pixel lui-même.</div>
+      <div data-at="2" data-until="2">Le noyau « moyenne » : <b>1/9 dans chaque case</b>. C’est exactement le calcul précédent.</div>
+      <div data-at="3">Un autre noyau : le centre compte plus. Même grille, autres nombres : <b>le noyau décide de ce que fait le calcul</b>.</div>
+    </div>
+  </div>
+  <aside class="notes">Moment clé de la séance : le mot « noyau » doit être bien compris avant de continuer. Trois idées à faire verbaliser : (1) un noyau n’est qu’une grille de nombres ; (2) chaque case correspond à un voisin, à la même place ; (3) changer les nombres change l’effet. Le noyau de droite (1-2-1 / 2-4-2 / 1-2-1, divisé par 16) est donné seulement comme exemple.</aside>
+</section>
+
+<section class="slide" data-scene="2" data-ch="3" data-chname="Un premier filtre : le flou">
+  <h2 class="title">Définition : le noyau</h2>
+  <div class="fdef" style="gap:26px">
+    <div class="def" data-t="Définition" data-at="0">
+      <p>Un noyau K de taille 3 × 3 est une grille de 9 nombres K(<i>u</i>, <i>v</i>), pour <i>u</i> et <i>v</i> valant −1, 0 ou +1. Chaque nombre est le poids d’un voisin :</p>
+      <div class="fm sm"><b>K(<i>u</i>, <i>v</i>)</b> = poids du voisin <b>I(<i>i</i> + <i>u</i>, <i>j</i> + <i>v</i>)</b></div>
+      <div class="fm sm"><b>K(0, 0)</b> = poids du pixel central <b>I(<i>i</i>, <i>j</i>)</b></div>
+    </div>
+    <div class="def" data-t="Vocabulaire" data-at="1">
+      <p>Les nombres du noyau s’appellent des <b>poids</b> ou des <b>coefficients</b> ; la grille, un <b>noyau</b> ou un <b>masque</b>. Sa taille est <b>n × n</b>, avec <b>n impair</b> (3, 5, 9…) : il faut une case centrale, celle du pixel lui-même.</p>
+    </div>
+    <div class="def" data-t="Un noyau pour toute l’image" data-at="2">
+      <p>Le nouveau pixel I′(<i>i</i>, <i>j</i>) dépend <b>du noyau K</b> et <b>des voisins de (<i>i</i>, <i>j</i>)</b>. Le <b>même noyau</b> sert pour <b>tous les pixels</b> : ce sont les poids qui décident de l’effet (flou, décalage…).</p>
+    </div>
+  </div>
+  <aside class="notes">Formalisation du mot « noyau ». Insister sur la taille impaire : il faut une case centrale pour le pixel traité. La dernière boîte prépare la diapositive suivante où l’on fait glisser le noyau sur l’image.</aside>
+</section>
+
+<section class="slide" data-scene="4" data-hook="conv" data-ch="3" data-chname="Un premier filtre : le flou">
+  <h2 class="title">Un noyau qui glisse sur l’image</h2>
+  <div class="sc-stage">
+    <div data-build="conv"></div>
+    <div class="sc-cap" style="min-height:130px">
+      <div data-at="0" data-until="0">À gauche l’image (7 × 7), au centre le noyau « moyenne », à droite le résultat, encore vide. Il fera 5 × 5 : on ne calcule que là où le noyau <b>tient entièrement</b> dans l’image.</div>
+      <div data-at="1" data-until="1">On pose le noyau sur un carré 3 × 3 : <b>premier pixel × premier poids</b>, <b>deuxième pixel × deuxième poids</b>… puis on <b>additionne</b> (ligne du haut). Les poids valant tous 1/9, on <b>factorise par 1/9</b> (ligne du bas). Résultat : <b>un pixel</b>.</div>
+      <div data-at="2" data-until="2">On <b>décale d’un pixel</b> vers la droite, et on recommence.</div>
+      <div data-at="3" data-until="3">Ici le noyau est à cheval sur un <b>bord</b> : à gauche du sombre (~40), à droite du clair (~200). La moyenne donne un <b>gris intermédiaire</b>.</div>
+      <div data-at="4">Une fois toute l’image parcourue : le bord net est devenu une <b>transition douce</b>.</div>
+    </div>
+  </div>
+  <aside class="notes">Les nombres sont vrais : la fenêtre calcule réellement la moyenne des 9 pixels et l’affiche en bas. Étape 3 : fenêtre à cheval sur le bord, résultat 94. Les bords de l’image (où le noyau déborde) demandent une règle supplémentaire, vue en séance 2 : ne pas l’ouvrir ici.</aside>
+</section>
+
+<section class="slide" data-scene="4" data-ch="3" data-chname="Un premier filtre : le flou">
+  <h2 class="title">Cette opération a un nom : la convolution</h2>
+  <div class="fdef" style="gap:22px;margin-top:12px">
+    <div class="def" data-t="En une phrase" data-at="0">
+      <p>Une <b><span class="term" data-k="convolution">convolution</span></b> remplace chaque pixel par une <b>somme pondérée</b> de ses voisins : <b>chaque voisin est multiplié par un poids, puis on additionne</b>.</p>
+    </div>
+  </div>
+  <ol class="num" style="margin-top:22px">
+    <li data-at="1"><span><b>Poser</b> le noyau sur le voisinage du pixel, la case centrale sur le pixel lui-même.</span></li>
+    <li data-at="2"><span><b>Multiplier</b> chaque voisin par le poids de la case du noyau qui est en face.</span></li>
+    <li data-at="3"><span><b>Additionner</b> les 9 produits : le total est la nouvelle valeur du pixel.</span></li>
+  </ol>
+  <div class="keep" data-at="4" style="margin-top:26px">Puis on recommence pour <b>chaque pixel</b> : le noyau <b>glisse</b> sur toute l’image, et la nouvelle image est faite de tous ces totaux.</div>
+  <aside class="notes">Moment clé : c’est la notion centrale de tout le cours. Supposer que les étudiants n’ont jamais vu le mot. « Somme pondérée » = une somme où chaque terme est multiplié par un poids avant d’être additionné. Les trois gestes (poser, multiplier, additionner) sont ceux qu’ils viennent de voir sur la diapositive précédente. La diapositive suivante les refait avec un noyau différent de la moyenne, pour montrer que la convolution ne se réduit pas à un flou.</aside>
+</section>
+
+<section class="slide" data-scene="12" data-hook="cstep" data-ch="3" data-chname="Un premier filtre : le flou">
+  <h2 class="title">Une convolution, pas à pas</h2>
+  <div class="sc-stage">
+    <div data-build="cstep"></div>
+    <div class="sc-cap" style="min-height:130px">
+      <div data-at="0" data-until="0">Reprenons le voisinage 3 × 3 de notre pixel bruité : le pixel central (en orange) vaut <b>200</b>.</div>
+      <div data-at="1" data-until="1">Choisissons un noyau dont les poids sont <b>1 2 1 / 2 4 2 / 1 2 1</b>, tous multipliés par un <b>facteur commun 1/16</b>. Chaque case du noyau est <b>en face</b> de la case du voisinage qui a la même position.</div>
+      <div data-at="2" data-until="10">Case par case, on <b>multiplie le pixel par le poids qui est en face</b> (même position). Le produit se range dans la grille de droite, et on cumule la somme au fur et à mesure.</div>
+      <div data-at="11" data-until="11">Les 9 produits sont calculés. On les <b>additionne</b> : le total vaut <b>1450</b>.</div>
+      <div data-at="12">On applique le facteur commun : <b>1450 × 1/16 ≈ 91</b>. C’est la nouvelle valeur du pixel central. Ces gestes (multiplier, additionner, factoriser) <b>sont une convolution</b>.</div>
+    </div>
+  </div>
+  <aside class="notes">Treize étapes : le voisinage, le noyau, puis neuf clics (un par case) où le pixel, son poids et leur produit s’allument ensemble avec la somme partielle, enfin la somme et le facteur commun. Ne pas hésiter à demander aux étudiants de prédire le produit avant chaque clic. Les nombres sont les mêmes que ceux du pixel bruité (200 entouré de valeurs autour de 50). Le noyau 1-2-1 / 2-4-2 / 1-2-1 divisé par 16 donne 90,6 ≈ 91, contre 71 avec la moyenne : le centre compte davantage, donc le pixel reste plus proche de sa valeur. On n’en dit pas plus (c’est une approximation du flou gaussien, vu en séance 2). Insister sur la factorisation : mettre 1/16 en facteur évite de manipuler des fractions dans chaque produit.</aside>
+</section>
+
+<section class="slide" data-scene="3" data-ch="3" data-chname="Un premier filtre : le flou">
+  <h2 class="title">Définition : la convolution</h2>
+  <div class="fdef" style="gap:24px">
+    <div class="def" data-t="Définition" data-at="0">
+      <p>La <b>convolution</b> d’une image I par un noyau K (3 × 3) est la nouvelle image I′ dont chaque pixel (<i>i</i>, <i>j</i>) vaut :</p>
+      <div class="fm" style="font-size:46px">I′(<i>i</i>, <i>j</i>) = <span class="sig"><small>+1</small><span>Σ</span><small><i>u</i> = −1</small></span> <span class="sig"><small>+1</small><span>Σ</span><small><i>v</i> = −1</small></span> <b>K(<i>u</i>, <i>v</i>) × I(<i>i</i> + <i>u</i>, <i>j</i> + <i>v</i>)</b></div>
+    </div>
+    <div class="def" data-t="Lecture de la formule" data-at="1">
+      <p><b>I(<i>i</i> + <i>u</i>, <i>j</i> + <i>v</i>)</b> : un voisin du pixel (<i>i</i>, <i>j</i>).<br>
+      <b>K(<i>u</i>, <i>v</i>)</b> : le poids de ce voisin.<br>
+      <b>×</b> : on multiplie le voisin par son poids.<br>
+      <b>Σ Σ</b> : on additionne ces produits pour les 9 couples (<i>u</i>, <i>v</i>).</p>
+    </div>
+    <div class="def" data-t="Cas particulier" data-at="2">
+      <p>Avec <b>K(<i>u</i>, <i>v</i>) = 1/9</b> partout, on factorise : <b>I′(<i>i</i>, <i>j</i>) = 1/9 × Σ Σ I(<i>i</i> + <i>u</i>, <i>j</i> + <i>v</i>)</b>, c’est la moyenne des 9 voisins : le flou.</p>
+    </div>
+  </div>
+  <aside class="notes">La formule est celle de la moyenne, avec un poids K(u, v) devant chaque voisin. Faire lire à voix haute chaque morceau de la formule en suivant la boîte « Lecture ». Insister : une convolution n’est pas un flou ; le flou est le cas où tous les poids sont égaux. Précision pour les étudiants rigoureux (à dire à l’oral ou en note) : ce calcul est en toute rigueur une corrélation ; la convolution des mathématiciens retourne d’abord le noyau (u devient −u, v devient −v). Pour un noyau symétrique, comme le flou, c’est identique. On dit pourtant « convolution » dans les deux cas, et OpenCV calcule la corrélation.</aside>
+</section>
+
+<section class="slide" data-ch="3" data-chname="Un premier filtre : le flou">
+  <h2 class="title">Question éclair</h2>
+  <div id="qConv" style="max-width:1560px"></div>
+</section>
+
+<section class="slide" data-ch="3" data-chname="Un premier filtre : le flou">
+  <h2 class="title">À vous : jouer avec le noyau</h2>
+  <div class="obj">
+    <div class="panel"><span class="tag">Objectif</span><div>Voir qu’un <b>noyau</b> de nombres suffit à transformer une image.</div></div>
+    <div class="panel"><span class="tag">À observer</span><div>L’effet de chaque noyau, et la <b>somme</b> de ses coefficients.</div></div>
+    <div class="panel"><span class="tag">À essayer</span><div><b>Prédisez</b> : que fait un noyau avec un seul 1 dans un coin ? Puis ajoutez du bruit et appliquez un flou, 3 × 3 puis 9 × 9.</div></div>
+  </div>
+  <div id="sim-kernel" class="step gate"></div>
+  <aside class="notes">Pistes de découverte : (1) « Identité » ne change rien ; (2) « Décalage » fait glisser l’image ; (3) avec le bruit, « Flou 3 × 3 » l’atténue et « Flou 9 × 9 » l’efface presque, mais l’image devient floue ; (4) dans « À vous », mettre tous les coefficients à 1 : la somme vaut 9 et l’image devient presque blanche. Ces observations seront formalisées à la diapositive suivante. Des coefficients négatifs seront utilisés en séance 2 pour les contours.</aside>
+</section>
+
+<section class="slide" data-scene="1" data-ch="3" data-chname="Un premier filtre : le flou">
+  <h2 class="title">En mathématiques : taille du noyau et somme des poids</h2>
+  <div class="fdef" style="gap:26px">
+    <div class="def" data-t="Le flou n × n" data-at="0">
+      <p>Pour un noyau de <b>n × n</b> cases (n impair : 3, 5, 9…), chaque pixel devient la moyenne de <b>n²</b> voisins. Plus <b>n</b> est grand, plus on lisse, et plus l’image est floue.</p>
+      <div class="fm sm">K(<i>u</i>, <i>v</i>) = 1 ⁄ <i>n</i>²</div>
+    </div>
+    <div class="def" data-t="Propriété" data-at="1">
+      <p>La <b>somme des poids</b> vaut <i>n</i>² × 1⁄<i>n</i>² = <b>1</b>. Un noyau dont la somme des poids vaut 1 <b>conserve la luminosité moyenne</b> : sur une zone uniforme de valeur 30, le résultat est 30. Si la somme dépasse 1, l’image s’éclaircit ; si elle est inférieure à 1, elle s’assombrit.</p>
+    </div>
+  </div>
+  <aside class="notes">On formalise ce qui a été observé dans le simulateur : plus le noyau est grand, plus l’image est floue ; la somme des coefficients indique ce qui arrive à la luminosité. Faire vérifier à la voix : avec 9 poids égaux à 1, la somme est 9 donc une zone de valeur 30 devient 270, saturé à 255.</aside>
+</section>
+
+<section class="slide" data-ch="3" data-chname="Un premier filtre : le flou">
+  <h2 class="title">Question éclair</h2>
+  <div id="qK" style="max-width:1560px"></div>
+</section>
+
+<section class="slide" data-scene="4" data-ch="3" data-chname="Un premier filtre : le flou">
+  <h2 class="title">Le flou en Python</h2>
+  <div class="cdx" data-build="codeexp">
+    <div class="cdx-code">
+      <div class="cl" data-at="0">import numpy as np</div>
+      <div class="cl" data-at="1">noyau = np.ones((5, 5)) / 25</div>
+      <div class="cl" data-at="2">flou = cv2.filter2D(img, -1, noyau)</div>
+      <div class="cl" data-at="3">flou = cv2.blur(img, (5, 5))</div>
+      <div class="cl" data-at="4">flou = cv2.blur(img, (15, 15))</div>
+    </div>
+    <div class="cdx-exp">
+      <div class="cx" data-at="0" data-until="0">On suppose <code>cv2</code> déjà importé. On importe aussi <code>numpy</code> sous le nom court <code>np</code> pour fabriquer le noyau.</div>
+      <div class="cx" data-at="1" data-until="1"><b>Le noyau</b> : <code>np.ones((5, 5))</code> fabrique un tableau de 5 lignes et 5 colonnes rempli de 1. Les <b>doubles parenthèses</b> : le couple <code>(5, 5)</code> est un seul argument. <code>/ 25</code> divise chaque case : elles valent <b>1/25</b>, la moyenne de 25 pixels.</div>
+      <div class="cx" data-at="2" data-until="2"><b>Appliquer le noyau</b> : <code>cv2.filter2D</code> reçoit trois arguments : l’image, <code>-1</code> (« garde le même type de nombres que l’image », donc <code>uint8</code>), puis le noyau.</div>
+      <div class="cx" data-at="3" data-until="3"><b>Le raccourci.</b> <code>cv2.blur</code> fait exactement la même chose en une ligne. Ses arguments : l’image, puis la taille du noyau <code>(5, 5)</code>.</div>
+      <div class="cx" data-at="4"><b>Plus le noyau est grand, plus le flou est fort</b> : avec <code>(15, 15)</code>, c’est la moyenne de 225 voisins, car 15² = 225.</div>
+    </div>
+  </div>
+  <aside class="notes">Insister sur l’équivalence : filter2D avec un noyau de 1/25 et blur((5, 5)) produisent la même image. On ne parle pas encore du flou gaussien, qui sera abordé à la séance suivante.</aside>
+</section>
+
+<section class="slide" data-scene="4" data-ch="3" data-chname="Un premier filtre : le flou">
+  <h2 class="title">Ce que nous savons maintenant</h2>
+  <ul class="rec">
+    <li data-at="1">Une caméra ajoute du <b>bruit</b> : valeur mesurée = valeur idéale + bruit.</li>
+    <li data-at="2">Un <b>filtre</b> calcule chaque nouveau pixel à partir de son <b>voisinage</b> I(i + u, j + v).</li>
+    <li data-at="3">Un <b>noyau</b> est une grille de poids K(u, v) ; la <b>convolution</b> additionne chaque voisin multiplié par son poids.</li>
+    <li data-at="4">Le <b>flou moyenneur</b> n × n a tous ses poids égaux à 1/n² (somme = 1). En Python : <code>cv2.blur(img, (5, 5))</code>.</li>
+  </ul>
+</section>
+
+<section class="slide" data-ch="3" data-chname="Un premier filtre : le flou">
+  <h2 class="title">Question 3</h2>
+  <div id="q3" style="max-width:1560px"></div>
+</section>
+
+<!-- ============ CONCLUSION ============ -->
+<section class="slide" data-scene="4" data-ch="✓" data-chname="Bilan de la séance">
+  <h2 class="title">Les briques de la séance</h2>
+  <div class="eqbox" style="margin-top:20px">
+    <div class="eq" data-at="1"><b>Image</b> : un tableau de nombres I(i, j) entre 0 et 255, avec 3 canaux en couleur.</div>
+    <div class="eq" data-at="2"><b>Python</b> : <code>img[i, j]</code>, les tranches, l’ordre <b>BVR</b>, et le piège du <b>débordement</b> en <code>uint8</code>.</div>
+    <div class="eq" data-at="3"><b>Filtre</b> : un noyau K(u, v) qui glisse sur l’image ; I′ = Σ Σ K × I.</div>
+    <div class="eq" data-at="4"><b>Flou</b> : tous les poids égaux à 1/n² ; plus n est grand, plus l’image est floue.</div>
+  </div>
+</section>
+
+<section class="slide" data-scene="4" data-ch="✓" data-chname="TP 1">
+  <h2 class="title">TP 1 : à vous de manipuler</h2>
+  <ol class="num" style="margin-top:20px">
+    <li data-at="1"><span><b>Choisir son outil</b> : Google Colab (rien à installer) ou Python sur son PC, avec le petit guide d’installation du TP.</span></li>
+    <li data-at="2"><span><b>Lire et modifier</b> des pixels : <code>shape</code>, <code>img[i, j]</code>, tranches.</span></li>
+    <li data-at="3"><span><b>Transformer toute l’image</b> : négatif, gris, seuillage, et le piège du débordement.</span></li>
+    <li data-at="4"><span><b>Flouter</b> une image bruitée avec <code>cv2.blur</code> et <code>filter2D</code>, et vérifier à la main le calcul du cours.</span></li>
+  </ol>
+  <div class="keep" data-at="4" style="margin-top:28px">Le sujet est sur la page du cours : <b>s1/tp.html</b>. Tous les codes sont dans le sujet, à <b>copier-coller</b>. Aucun fichier à télécharger.</div>
+  <aside class="notes">Le TP dure environ 1 h 30 (parties 0 à 4, plus un bonus de 10 min). Les étudiants travaillent dans un notebook (Google Colab ou Jupyter sur leur PC) : le sujet contient le guide d’installation, tous les blocs de code à copier-coller, des tableaux à remplir et des questions. Le compte rendu s’exporte en JSON depuis la page du sujet. Vérifier en début de TP que chacun a un environnement qui fonctionne (test d’installation de la section « Installer »).</aside>
+</section>
+
+<section class="slide cover">
+  <div class="plate pair"><img src="../assets/logo-ensias.png" alt="ENSIAS"><span class="vs"></span><img src="../assets/logo-um5.png" alt="Université Mohammed V de Rabat"></div>
+  <div class="eyebrow">Fin de la séance 1</div>
+  <h1>À vous de jouer</h1>
+  <div class="sub2">Prochaine séance : filtres et contours</div>
+  <div class="who"><b>Prof. Yassine Ben-Aboud</b><br><span>ENSIAS · Université Mohammed V de Rabat</span></div>
+</section>
+
+<div id="foot"><span><b>Prof. Yassine Ben-Aboud</b> · ENSIAS · Vision par ordinateur · Séance 1</span></div>
+<div id="nav">
+  <button id="b-prev" aria-label="Précédent" title="Précédent">◀</button>
+  <button id="b-next" aria-label="Suivant" title="Suivant">▶</button>
+  <button id="b-ov" aria-label="Aperçu" title="Aperçu (O)">▦</button>
+  <button id="b-theme" aria-label="Thème" title="Thème (T)">◐</button>
+  <button id="b-full" aria-label="Plein écran" title="Plein écran (F)">⛶</button>
+  <button id="b-help" aria-label="Aide" title="Aide (?)">?</button>
+  <span id="count"></span>
+</div>
+<div id="notes"></div>
+<div id="overview" class="ov"><h4>Plan de la séance</h4><div class="grid"></div></div>
+<div id="help" class="ov"><h4>Raccourcis</h4>
+  <table>
+    <tr><td><kbd>→</kbd> <kbd>Espace</kbd></td><td>Suivant (révèle d’abord les éléments cachés)</td></tr>
+    <tr><td><kbd>←</kbd></td><td>Précédent</td></tr>
+    <tr><td><kbd>G</kbd></td><td>Glossaire (ou cliquer un mot souligné)</td></tr>
+    <tr><td><kbd>O</kbd></td><td>Aperçu de toutes les diapositives</td></tr>
+    <tr><td><kbd>N</kbd></td><td>Notes de l’enseignant</td></tr>
+    <tr><td><kbd>T</kbd></td><td>Thème clair ou sombre</td></tr>
+    <tr><td><kbd>F</kbd></td><td>Plein écran</td></tr>
+    <tr><td><kbd>Échap</kbd></td><td>Fermer un panneau</td></tr>
+  </table>
+  <p class="small" style="margin-top:20px">Astuce : ajoutez <span class="mono">?all</span> à l’adresse pour tout afficher d’un coup.</p>
+</div>
+</div>
+</div>
+
+<script src="../assets/cv-core.js"></script>
+<script src="../assets/cv-sims.js"></script>
+<script>
+(function () {
+  function each(sel, fn) { [].forEach.call(document.querySelectorAll(sel), fn); }
+  Sim.pixgrid('#sim-pix');
+  Sim.rgb('#sim-rgb');
+  Sim.pixops('#sim-ops');
+  Sim.kernel('#sim-kernel');
+  var NAMES = ['Rappel', 'Une image', 'Python', 'Le flou'];
+  each('.slide.divider[data-n]', function (s) { var n = +s.getAttribute('data-n'), r = document.createElement('div'); r.className = 'route'; NAMES.forEach(function (nm, i) { var d = document.createElement('div'); d.className = 'rt' + (i < n ? ' done' : (i === n ? ' now' : '')); d.textContent = (i < n ? '✓ ' : '') + nm; r.appendChild(d); }); s.appendChild(r); });
+  Sim.quiz('#qR', { q: 'Dans la chaîne de la vision, <b>qu’est-ce que l’algorithme reçoit</b> de la caméra ?', opts: ['la scène réelle, telle qu’on la voit', 'une <b>grille de nombres</b>', 'une photo imprimée', 'directement la décision'], ans: 1, why: 'La caméra mesure la lumière et la transforme en nombres. L’algorithme ne reçoit que cette grille de nombres : l’image numérique.' });
+  Sim.quiz('#qCoord', { q: 'Où se trouve le pixel <span class="mono">I(4, 1)</span> ?', opts: ['à la <b>ligne 4</b>, colonne 1', 'à la ligne 1, <b>colonne 4</b>', 'à la ligne 4, colonne 4', 'au pixel numéro 41'], ans: 0, why: 'On écrit toujours <b>I(ligne, colonne)</b>. Le premier nombre est la ligne (de haut en bas), le second la colonne (de gauche à droite), en comptant depuis 0.' });
+  Sim.quiz('#qDef', { q: 'Une image a <b>480 lignes</b> et <b>640 colonnes</b>. Quel est le numéro de sa <b>dernière colonne</b> ?', opts: ['640', '<b>639</b>', '479', '480'], ans: 1, why: 'Le numéro j va de 0 à L − 1. Avec L = 640 colonnes, la dernière porte le numéro <b>639</b>. (479 est le numéro de la dernière ligne.)' });
+  Sim.quiz('#qPy', { q: 'On écrit <span class="mono">n = [10, 20, 30, 40, 50]</span>. Que vaut <span class="mono">n[2]</span> ?', opts: ['20', '<b>30</b>', '40', 'une erreur'], ans: 1, why: 'On compte à partir de <b>0</b> : n[0] vaut 10, n[1] vaut 20, n[2] vaut <b>30</b>.' });
+  Sim.quiz('#q1', { q: 'Combien d’octets occupe une image <b>couleur</b> de 100 × 50 pixels ?', opts: ['5 000', '10 000', '<b>15 000</b>', '150 000'], ans: 2, why: 'H × L × c = 50 × 100 × 3 : 5 000 pixels, 3 canaux d’un octet chacun, soit <b>15 000</b> octets.' });
+  Sim.quiz('#q2', { q: 'Un canal vaut <b>250</b> dans une image <span class="mono">uint8</span>. On exécute <span class="mono">img + 10</span>. Que devient-il ?', opts: ['260', '255', '<b>4</b>', 'une erreur est signalée'], ans: 2, why: '260 mod 256 = 4 : 260 ne tient pas sur 8 bits, le bit en trop est perdu. Aucune erreur n’est signalée. Pour obtenir 255, il faut saturer (par exemple avec cv2.convertScaleAbs).' });
+  Sim.quiz('#qConv', { q: 'On applique un noyau 3 × 3 dont <b>seul le poids central vaut 1</b> (les 8 autres valent 0) à ce voisinage : <span class="mono">1 2 3 / 4 5 6 / 7 8 9</span>. Quel est le nouveau pixel central ?', opts: ['0', '<b>5</b>', '9', '45'], ans: 1, why: 'On multiplie chaque voisin par son poids puis on additionne : 1×0 + 2×0 + 3×0 + 4×0 + <b>5×1</b> + 6×0 + 7×0 + 8×0 + 9×0 = <b>5</b>. Ce noyau « ne fait rien » : c’est le préréglage Identité du simulateur.' });
+  Sim.quiz('#qK', { q: 'Un noyau 3 × 3 a <b>tous ses poids égaux à 1</b> (au lieu de 1/9). Que devient une zone uniforme de valeur 30 ?', opts: ['elle reste à 30', '<b>elle devient très claire</b>', 'elle devient noire', 'elle devient floue'], ans: 1, why: 'La somme des poids vaut 9 : le résultat est 9 × 30 = 270, plafonné à 255 (blanc). Seule une somme des poids égale à 1 conserve la luminosité.' });
+  Sim.quiz('#q3', { q: 'On remplace un noyau de flou 3 × 3 par un noyau 9 × 9. <b>Que se passe-t-il</b> ?', opts: ['l’image devient plus <b>floue</b>', 'l’image devient plus nette', 'l’image devient plus claire', 'rien ne change'], ans: 0, why: 'Chaque pixel devient la moyenne de 81 voisins au lieu de 9 : les détails sont davantage lissés. Plus le noyau est grand, plus le flou est fort. La luminosité, elle, ne change pas : la somme des poids vaut toujours 1.' });
+})();
+</script>
+<script src="../assets/cv-scenes.js"></script>
+<script>Scene.init();</script>
+<script src="../assets/cv-glossary.js"></script>
+<script src="../assets/deck.js"></script>
+</body>
+</html>

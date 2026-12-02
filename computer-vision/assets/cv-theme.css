@@ -1,0 +1,110 @@
+/* Charte du cours de vision par ordinateur.
+   Identité : ardoise sombre « viseur » pour les couvertures, accent turquoise, fonds clairs à peine teintés.
+   Le rouge ENSIAS reste porté par les logos. Les couleurs R, V, B servent aux canaux des images.
+   Les jetons --c-flash, --c-ram… sont conservés pour la compatibilité avec les feuilles de style du moteur. */
+:root {
+  --blue: #1AA6B4;
+  --accent: #0B7580;
+  --accent-soft: #DCF0F2;
+  --head: #0F2128;
+  --bg: #F6FAFA;
+  --surface: #FFFFFF;
+  --surface-2: #E9F1F2;
+  --panel: #EDF4F5;
+  --fg: #17272D;
+  --muted: #536A71;
+  --line: #D2E1E4;
+  --code-bg: #0F1D24;
+  --code-fg: #E6F4F6;
+  --code-dim: #8AA6AE;
+  --code-kw: #6FDDE6;
+  --code-hl: rgba(26, 166, 180, .34);
+  --ok: #17794B;
+  --ok-soft: #DCF2E6;
+  --warn: #9A5B00;
+  --warn-soft: #FCEBC8;
+  --bad: #B3261E;
+  --bad-soft: #F9DCD8;
+  --info: #2A6384;
+  --info-soft: #DDEBF3;
+  --letter: #DCE8EA;
+  --cover-bg: #0B1A22;
+  --cover-fg: #ECFAFB;
+  --cover-accent: #5FE3DA;
+  --serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+  --font: 'Open Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --mono: 'JetBrains Mono', 'Cascadia Mono', Consolas, 'Courier New', monospace;
+  --c-r: #D64545;
+  --c-g: #2E9E5B;
+  --c-b: #3B6FD6;
+  --c-flash: #2A6384;
+  --c-ram: #B7791F;
+  --c-per: #17794B;
+  --c-core: #7B4FB3;
+  --c-hi: #17794B;
+  --c-lo: #0B7580;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --accent: #5FE3DA;
+    --accent-soft: #12383D;
+    --head: #E9FAFB;
+    --bg: #0E181D;
+    --surface: #16252B;
+    --surface-2: #1C2E35;
+    --panel: #1A2A31;
+    --fg: #E6F2F4;
+    --muted: #9DB7BE;
+    --line: #2B4048;
+    --ok: #4CC58A;
+    --ok-soft: #123626;
+    --warn: #F0B34D;
+    --warn-soft: #3D2C0B;
+    --bad: #FF9A8C;
+    --bad-soft: #45201B;
+    --info: #7DB8DA;
+    --info-soft: #14303F;
+    --letter: #070D10;
+    --c-r: #FF7A7A;
+    --c-g: #4CC58A;
+    --c-b: #7FA6FF;
+    --c-flash: #7DB8DA;
+    --c-ram: #F0B34D;
+    --c-per: #4CC58A;
+    --c-core: #B99BE6;
+    --c-hi: #4CC58A;
+    --c-lo: #5FE3DA;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --accent: #5FE3DA;
+  --accent-soft: #12383D;
+  --head: #E9FAFB;
+  --bg: #0E181D;
+  --surface: #16252B;
+  --surface-2: #1C2E35;
+  --panel: #1A2A31;
+  --fg: #E6F2F4;
+  --muted: #9DB7BE;
+  --line: #2B4048;
+  --ok: #4CC58A;
+  --ok-soft: #123626;
+  --warn: #F0B34D;
+  --warn-soft: #3D2C0B;
+  --bad: #FF9A8C;
+  --bad-soft: #45201B;
+  --info: #7DB8DA;
+  --info-soft: #14303F;
+  --letter: #070D10;
+  --c-r: #FF7A7A;
+  --c-g: #4CC58A;
+  --c-b: #7FA6FF;
+  --c-flash: #7DB8DA;
+  --c-ram: #F0B34D;
+  --c-per: #4CC58A;
+  --c-core: #B99BE6;
+  --c-hi: #4CC58A;
+  --c-lo: #5FE3DA;
+  color-scheme: dark;
+}

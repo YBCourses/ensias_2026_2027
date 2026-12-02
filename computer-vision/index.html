@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vision par ordinateur</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="assets/cv-theme.css">
+<style>
+  /* Page d'accueil du cours : en-tête sombre, séances en grille. Même mise en page que le cours précédent. */
+  body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font); font-size: 17px; line-height: 1.5; }
+  .wrap { width: 100%; max-width: 1180px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); box-sizing: border-box; }
+  header.top { background: var(--cover-bg); color: var(--cover-fg); }
+  header.top .wrap { padding-block: 44px 48px; display: grid; gap: 14px; }
+  .plate { background: #fff; border-radius: 12px; padding: 8px 16px; display: inline-flex; justify-self: start; box-shadow: 0 8px 24px rgba(0,0,0,.25); margin-bottom: 8px; gap: 0; align-items: center; }
+  .plate img { height: 52px; width: auto; display: block; }
+  .eyebrow { font-weight: 700; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--cover-accent); }
+  h1 { margin: 0; font-size: clamp(32px, 5.4vw, 56px); line-height: 1.06; font-weight: 800; text-wrap: balance; max-width: 24ch; }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px 28px; font-size: 16px; opacity: .88; }
+  .meta b { font-weight: 700; }
+  .toolbar { display: flex; justify-content: flex-end; padding-top: 14px; }
+  .tbtn { border: 1px solid var(--line); background: var(--surface); color: var(--fg); border-radius: 8px; padding: 6px 14px; font: 600 14px var(--font); cursor: pointer; }
+  main .wrap { padding-block: 8px 56px; }
+  h2 { font-size: 22px; margin: 28px 0 16px; color: var(--head); }
+  .grid { display: grid; gap: 18px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 22px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .card.soon { background: transparent; border-style: dashed; }
+  .card .num { font: 800 15px var(--font); color: var(--accent); letter-spacing: .1em; text-transform: uppercase; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .card h3 { margin: 0; font-size: 21px; line-height: 1.25; color: var(--head); }
+  .card p { margin: 0; color: var(--muted); font-size: 15.5px; }
+  .dur { font-size: 14px; color: var(--muted); }
+  .pill { display: inline-block; padding: 2px 12px; border-radius: 99px; font-size: 12.5px; font-weight: 700; letter-spacing: .04em; text-transform: none; }
+  .pill.ok { background: var(--ok-soft); color: var(--ok); }
+  .pill.soon { background: var(--surface-2); color: var(--muted); }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: auto; padding-top: 6px; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; border-radius: 10px; padding: 10px 16px; font: 700 15px var(--font); border: 1px solid var(--line); color: var(--fg); background: var(--surface); cursor: pointer; }
+  .btn:hover { border-color: var(--blue); }
+  .btn.pri { background: var(--accent); border-color: var(--accent); color: #fff; }
+  :root[data-theme="dark"] .btn.pri { color: #062027; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .btn.pri { color: #062027; } }
+  .help { font-size: 14px; color: var(--muted); margin-top: 24px; }
+  kbd { background: var(--surface-2); border: 1px solid var(--line); border-radius: 5px; padding: 1px 7px; font: 600 12px ui-monospace, Consolas, monospace; }
+  a:focus-visible, button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="plate"><img src="assets/logo-ensias.png" alt="ENSIAS"><img src="assets/logo-um5.png" alt="Université Mohammed V de Rabat" style="margin-left:16px"></div>
+    <div class="eyebrow" id="h-ecole"></div>
+    <h1 id="h-titre"></h1>
+    <div class="meta"><span id="h-module"></span><span id="h-ens"></span></div>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <div class="toolbar"><button class="tbtn" id="theme" type="button">Thème clair / sombre</button></div>
+    <h2>Séances</h2>
+    <div class="grid" id="grid"></div>
+    <p class="help">Dans un diaporama : <kbd>→</kbd> avancer, <kbd>←</kbd> reculer, <kbd>O</kbd> aperçu, <kbd>F</kbd> plein écran, <kbd>?</kbd> aide.</p>
+  </div>
+</main>
+
+<script src="assets/course.js"></script>
+<script>
+(function () {
+  var C = window.COURSE, $ = function (id) { return document.getElementById(id); };
+  function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+  $('h-ecole').textContent = C.ecole + ' · ' + C.annee;
+  $('h-titre').textContent = C.titre;
+  $('h-module').textContent = C.module;
+  $('h-ens').innerHTML = 'Enseignant : <b></b>'; $('h-ens').querySelector('b').textContent = C.enseignant;
+  var g = $('grid');
+  C.seances.forEach(function (s) {
+    var ok = s.statut === 'disponible', c = el('article', 'card' + (ok ? '' : ' soon')), n = el('div', 'num');
+    n.append(el('span', null, 'Séance ' + s.n), el('span', 'pill ' + (ok ? 'ok' : 'soon'), ok ? 'Disponible' : 'À venir'));
+    c.append(n, el('h3', null, s.titre));
+    if (s.resume) c.appendChild(el('p', null, s.resume));
+    if (s.duree) c.appendChild(el('div', 'dur', s.duree));
+    if (s.diaporama || s.tp) {
+      var a = el('div', 'actions');
+      if (s.diaporama) { var d = el('a', 'btn pri', 'Ouvrir le diaporama'); d.href = s.diaporama; a.appendChild(d); }
+      if (s.tp) { var t = el('a', 'btn', 'Sujet de TP'); t.href = s.tp; a.appendChild(t); }
+      c.appendChild(a);
+    }
+    g.appendChild(c);
+  });
+  $('theme').addEventListener('click', function () {
+    var r = document.documentElement, dark = r.getAttribute('data-theme') === 'dark' || (!r.getAttribute('data-theme') && matchMedia('(prefers-color-scheme: dark)').matches);
+    var nt = dark ? 'light' : 'dark'; r.setAttribute('data-theme', nt);
+    try { localStorage.setItem('ensias-theme', nt); } catch (e) {}
+  });
+  try { var t0 = localStorage.getItem('ensias-theme'); if (t0) document.documentElement.setAttribute('data-theme', t0); } catch (e) {}
+})();
+</script>
+</body>
+</html>

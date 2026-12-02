@@ -1,0 +1,53 @@
+/* Couleurs de l'onglet « Computer Vision » de la page d'accueil.
+   Elles remplacent celles du thème de base (theme.css) tant que la page porte data-course="cv".
+   Mêmes jetons que le cours : ardoise sombre pour l'en-tête, accent turquoise. À charger APRÈS theme.css. */
+:root[data-course="cv"] {
+  --blue: #1AA6B4;
+  --accent: #0B7580;
+  --accent-soft: #DCF0F2;
+  --head: #0F2128;
+  --bg: #F6FAFA;
+  --surface: #FFFFFF;
+  --surface-2: #E9F1F2;
+  --panel: #EDF4F5;
+  --fg: #17272D;
+  --muted: #536A71;
+  --line: #D2E1E4;
+  --letter: #DCE8EA;
+  --cover-bg: #0B1A22;
+  --cover-fg: #ECFAFB;
+  --cover-accent: #5FE3DA;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-course="cv"]:not([data-theme="light"]) {
+    --accent: #5FE3DA;
+    --accent-soft: #12383D;
+    --head: #E9FAFB;
+    --bg: #0E181D;
+    --surface: #16252B;
+    --surface-2: #1C2E35;
+    --panel: #1A2A31;
+    --fg: #E6F2F4;
+    --muted: #9DB7BE;
+    --line: #2B4048;
+    --letter: #070D10;
+  }
+  :root[data-course="cv"]:not([data-theme="light"]) .btn:not(.plain) { color: #062027; }
+}
+:root[data-course="cv"][data-theme="dark"] {
+  --accent: #5FE3DA;
+  --accent-soft: #12383D;
+  --head: #E9FAFB;
+  --bg: #0E181D;
+  --surface: #16252B;
+  --surface-2: #1C2E35;
+  --panel: #1A2A31;
+  --fg: #E6F2F4;
+  --muted: #9DB7BE;
+  --line: #2B4048;
+  --letter: #070D10;
+}
+:root[data-course="cv"][data-theme="dark"] .btn:not(.plain) { color: #062027; }
+
+/* Fondu doux quand on change d'onglet */
+body, header.top, .tab, .card, .tbtn, .btn, .pill { transition: background-color .35s ease, color .35s ease, border-color .35s ease; }

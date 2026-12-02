@@ -1,0 +1,82 @@
+/* Deck v2 : compléments (hexadécimal, broches, interrupteurs, pile, PWM). */
+.hexdigits { display: flex; gap: 12px; }
+.hexdigits span { width: 185px; text-align: center; font: 700 70px var(--mono); border-radius: 14px; padding: 4px 0; }
+.hexdigits span.z { color: var(--muted); background: var(--panel); }
+.hexdigits span.hi { color: #fff; background: var(--accent); }
+.pins16 { display: grid; grid-template-columns: repeat(16, 1fr); gap: 8px; }
+.pins16 div { border: 3px solid var(--line); border-radius: 10px; padding: 22px 0; text-align: center; font: 700 26px var(--mono); background: var(--surface); }
+.pins16 div.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+.sw3 { display: flex; flex-direction: column; gap: 26px; }
+.swrow { display: flex; align-items: center; gap: 36px; font-size: 40px; }
+.swrow .nm { width: 240px; font-weight: 700; }
+.swrow small { font-size: 28px; color: var(--muted); }
+.stk8 { display: flex; flex-direction: column; gap: 6px; }
+.stk8 div { border: 3px solid var(--line); background: var(--surface); border-radius: 10px; padding: 6px 20px; font: 600 28px var(--mono); }
+.stk8 div.rt { border-color: var(--ok); color: var(--ok); }
+.sig.ok { stroke: var(--ok); }
+.ln-ccr { stroke: var(--info); stroke-width: 6; }
+.t1.ccr-t { fill: var(--info); }
+.col.x1 { gap: 14px; }
+.sim.flat.bwxl .bit { width: 44px; height: 54px; font-size: 30px; border-radius: 8px; }
+.sim.flat.bwxl .bitrow.idx .bi { width: 44px; font-size: 18px; }
+.sim.flat.bwxl .bitrow { gap: 12px; }
+.sim.flat.bwbig .bit { width: 34px; height: 42px; font-size: 24px; }
+.sim.flat.bwbig .bitrow.idx .bi { width: 34px; font-size: 16px; }
+.sim.flat.nb .bit { width: 120px; height: 140px; font-size: 76px; border-radius: 16px; }
+.sim.flat .rb-card { font-size: 40px; }
+.sim.flat .code-inl { font-size: 36px; }
+
+.r1 .mm-end { font-size: 34px; }
+.r1 .mm-end small { font-size: 22px; }
+.r1 .ctl .btn { font-size: 30px; padding: 12px 26px; }
+.r1-msg { font-size: 34px; }
+.r1-pin { font-size: 38px; }
+.r1-hex { font-size: 56px; }
+.r1-lab { font-size: 32px; }
+.r1 .mm-pk { font-size: 24px; top: -48px; }
+.r1 .mm-dot { width: 40px; height: 40px; margin-left: -20px; top: -17px; }
+.rb-card { font-size: 46px; }
+.rb-card span { font-size: 36px; }
+
+.sim.flat.bwxl.withlab .bw-lab { width: 130px; font-size: 24px; }
+.sim.flat.bwxl.withlab .bitrow { gap: 8px; }
+.sim.flat.bwxl.withlab .bw-line { gap: 12px; }
+.bd-vals { margin-top: 14px; font-size: 28px; color: var(--muted); }
+
+.chn-b { min-width: 340px; padding: 34px 30px; }
+.chn-b b { font-size: 56px; }
+.chn-b span { font-size: 32px; }
+.chn-b small { font-size: 28px; }
+.ct .ctl .btn { font-size: 26px; padding: 8px 20px; }
+.ct select { font-size: 26px; }
+.ct label { font-size: 26px; }
+.ct-info { font-size: 32px; }
+
+.sim.ir.ir-s .ir-node { font-size: 30px; padding: 12px 20px; }
+.sim.ir.ir-s .ir-node small { font-size: 21px; }
+.sim.ir.ir-s .code { font-size: 26px; line-height: 1.5; }
+.sim.ir.ir-s .code .ln .tx { font-size: 26px; }
+.sim.ir.ir-s table.vars { font-size: 28px; }
+.sim.ir.ir-s .ir-col h4 { font-size: 28px; }
+.sim.ir.ir-s .ir-log { font-size: 26px; min-height: 90px; }
+.sim.ir.ir-s .ir-ctl .btn { font-size: 24px; padding: 8px 18px; }
+.sim.ir.ir-s .ir-ctl label { font-size: 22px; }
+.sim.ir.ir-s .stackv .frame { font-size: 22px; }
+.sim.ir.ir-s .fi { font-size: 19px; }
+.sim.ir.ir-s .vt { font-size: 22px; }
+.sim.ir.ir-s .stackv .base { font-size: 22px; }
+
+.grid2, .grid3, .grid4 { flex: 0 0 auto; }
+#glos { background: var(--bg); }
+.sim.ir.ir-s .ir-node { font-size: 26px; }
+.sim.ir.ir-s .ir-node small { font-size: 19px; }
+.sim.ir.ir-s .code { font-size: 23px; }
+.sim.ir.ir-s .code .ln .tx { font-size: 23px; }
+.sim.ir.ir-s .ir-cols { grid-template-columns: 1fr 1.3fr .95fr; }
+.sim.pw.pw-s .tm-big { font-size: 56px; }
+.sim.pw.pw-s .tm-rd .small { font-size: 26px; }
+.sim.pw.pw-s .pw-dev { font-size: 24px; }
+.sim.pw.pw-s input { font-size: 28px; }
+.sim.pw.pw-s .tm-ctl .btn { font-size: 26px; }
+.sim.pw.pw-s label { font-size: 28px; }
+.sim.pw.pw-s .pw-led { width: 56px; height: 56px; }

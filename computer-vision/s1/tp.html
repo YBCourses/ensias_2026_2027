@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TP 1 · Lire et modifier une image avec Python</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Source+Serif+4:wght@600;700&display=swap">
+<link rel="stylesheet" href="../assets/cv-theme.css">
+<link rel="stylesheet" href="../assets/doc.css">
+</head>
+<body data-tp="tp1" data-seance="1" data-titre="TP 1 · Lire et modifier une image avec Python">
+<header class="top"><div class="gut">
+  <div class="plate"><img src="../assets/logo-ensias.png" alt="ENSIAS"><img src="../assets/logo-um5.png" alt="Université Mohammed V de Rabat"></div>
+  <div class="eyebrow">Vision par ordinateur · Séance 1</div>
+  <h1>TP 1 · Lire et modifier une image avec Python</h1>
+  <div class="meta"><span>Durée : environ 1 h 30</span><span>Langage : Python</span><span>Yassine Ben-Aboud</span></div>
+  <nav class="links"><a href="../index.html">Accueil du cours</a><a href="seance1.html">Diaporama</a><a class="cur" href="tp.html">Sujet du TP 1</a><button class="tbtn" id="theme" type="button">Thème clair / sombre</button></nav>
+</div></header>
+
+<div class="gut layout">
+<aside class="toc"><h4>Sommaire</h4>
+  <a href="#identite">Vos informations</a>
+  <a href="#mode">Mode d’emploi</a>
+  <a href="#installer">Installer · Colab ou PC</a>
+  <a href="#p0">Partie 0 · Préparer</a>
+  <a href="#p1">Partie 1 · Lire des pixels</a>
+  <a href="#p2">Partie 2 · Modifier des pixels</a>
+  <a href="#p3">Partie 3 · Toute l’image</a>
+  <a href="#p4">Partie 4 · Le flou</a>
+  <a href="#p5">Partie 5 · Bonus</a>
+  <a href="#envoi">Envoyer le compte rendu</a>
+  <a href="#aide">Aide</a>
+</aside>
+<article>
+
+<h2 id="identite">Vos informations</h2>
+<div class="ident">
+  <label>Nom<input id="f-nom" data-k="nom" autocomplete="family-name" placeholder="Nom de famille"></label>
+  <label>Prénom<input id="f-prenom" data-k="prenom" autocomplete="given-name" placeholder="Prénom"></label>
+  <label>Groupe ou filière<input id="f-groupe" data-k="groupe" placeholder="Par exemple : 2A, groupe 2"></label>
+</div>
+<p class="small" style="font-size:14px;color:var(--muted);margin-top:10px">Ces informations figureront dans votre fichier de compte rendu. Tout ce que vous saisissez dans cette page est enregistré automatiquement dans votre navigateur : vous pouvez fermer la page et reprendre plus tard, sur le même ordinateur.</p>
+
+<h2 id="mode">Mode d’emploi du TP</h2>
+<div class="stepline"><b class="num">1</b><div><b>Renseignez vos informations</b> ci-dessus.</div></div>
+<div class="stepline"><b class="num">2</b><div><b>Préparez votre environnement</b> : Google Colab (aucune installation) ou Python sur votre ordinateur. Suivez la section « Installer ».</div></div>
+<div class="stepline"><b class="num">3</b><div><b>Copiez-collez</b> chaque bloc de code de cette page dans une cellule de votre notebook, <b>exécutez-la</b> et <b>observez</b> le résultat. Aucun fichier n’est à télécharger : tous les codes sont dans cette page.</div></div>
+<div class="stepline"><b class="num">4</b><div><b>Recopiez</b> dans les tableaux ce que votre code affiche, et <b>répondez aux questions</b>.</div></div>
+<div class="stepline"><b class="num">5</b><div><b>Exportez</b> votre compte rendu en JSON (section « Envoyer le compte rendu »).</div></div>
+<div class="callout">Une image est <b>fabriquée par le code lui-même</b> avec des tranches : tout le monde travaille donc sur la même image et obtient les mêmes nombres. Si vos résultats diffèrent de ceux attendus, vérifiez que vous avez bien exécuté <b>toutes les cellules dans l’ordre</b>.</div>
+
+<h2 id="installer">Installer · Colab ou PC</h2>
+<p>Choisissez <b>une</b> des deux options. Dans les deux cas, vous travaillerez dans un <b>notebook</b> : un document fait de <b>cellules</b>. Vous écrivez du code dans une cellule, vous l’exécutez, et le résultat s’affiche juste en dessous, y compris les images.</p>
+
+<div class="def" data-t="Option A · Google Colab (recommandée)">
+<p>Rien à installer : Python, NumPy, OpenCV et matplotlib sont déjà là. Il faut seulement un compte Google.</p>
+<ol>
+  <li>Ouvrez <a href="https://colab.research.google.com" target="_blank" rel="noopener">colab.research.google.com</a> et connectez-vous avec votre compte Google.</li>
+  <li>Cliquez sur <b>Nouveau notebook</b> (« New notebook »).</li>
+  <li>Une première cellule de code vide apparaît. Pour en ajouter une autre, cliquez sur <b>+ Code</b>.</li>
+  <li>Collez un bloc de code dans la cellule, puis exécutez-la avec <b>Maj + Entrée</b> (ou le bouton ▶ à gauche de la cellule).</li>
+  <li>Si Colab affiche une erreur après une pause, reconnectez-vous et exécutez de nouveau <b>toutes les cellules dans l’ordre</b> : les variables sont perdues quand la session s’arrête.</li>
+</ol>
+</div>
+
+<div class="def" data-t="Option B · Python sur votre ordinateur">
+<ol>
+  <li><b>Installez Python</b> (version 3.9 ou plus récente) depuis <a href="https://www.python.org/downloads/" target="_blank" rel="noopener">python.org/downloads</a>. Sous <b>Windows</b>, cochez la case <b>« Add python.exe to PATH »</b> sur le premier écran de l’installateur.</li>
+  <li><b>Ouvrez un terminal</b> : « Invite de commandes » ou « PowerShell » sous Windows, « Terminal » sous macOS ou Linux.</li>
+  <li><b>Vérifiez</b> que Python répond :
+    <pre class="code" data-lang="terminal">python --version</pre>
+    Sous macOS et Linux, essayez <code>python3 --version</code> si <code>python</code> n’est pas reconnu.</li>
+  <li><b>Installez les bibliothèques</b> (une seule fois) :
+    <pre class="code" data-lang="terminal">pip install opencv-python numpy matplotlib notebook</pre>
+    Si <code>pip</code> n’est pas reconnu, utilisez : <code>python -m pip install opencv-python numpy matplotlib notebook</code></li>
+  <li><b>Lancez le notebook</b> :
+    <pre class="code" data-lang="terminal">jupyter notebook</pre>
+    Votre navigateur s’ouvre. Cliquez sur <b>New</b> puis <b>Python 3</b> : un notebook vide apparaît, avec une cellule de code.</li>
+  <li>Collez un bloc de code dans la cellule et exécutez-la avec <b>Maj + Entrée</b>. Pour ajouter une cellule, cliquez sur le bouton <b>+</b>.</li>
+</ol>
+</div>
+<div class="callout"><b>Test d’installation.</b> Dans une cellule, collez ce code et exécutez-la. Vous devez voir un numéro de version (par exemple <code>4.10.0</code>) et non un message d’erreur.</div>
+<pre class="code" data-lang="python">import cv2
+print(cv2.__version__)</pre>
+<p><b>Comment lire un bloc de code.</b> Tout ce qui suit un <code>#</code> est un commentaire : Python l’ignore, il vous explique la ligne. Les blocs n’utilisent que ce que vous avez vu au cours (variables, fonctions, crochets, tranches) : chaque nouvelle écriture est expliquée juste en dessous.</p>
+
+<h2 id="p0">Partie 0 · Préparer l’environnement <span class="dur">10 min</span></h2>
+<div class="step-tp"><b>0.1</b> Dans la <b>première cellule</b> de votre notebook, collez et exécutez ces trois lignes. Elles chargent les trois bibliothèques du TP. Rien ne s’affiche, c’est normal.</div>
+<pre class="code" data-lang="python">import cv2
+import numpy as np
+import matplotlib.pyplot as plt</pre>
+<p><b>Ce que fait ce code.</b> Vous connaissez <code>import cv2</code> (OpenCV) et <code>import numpy as np</code> (NumPy, nom court <code>np</code>). La troisième ligne charge <b>matplotlib</b>, une bibliothèque qui <b>affiche</b> des images dans le notebook, sous le nom court <code>plt</code>.</p>
+<div class="step-tp"><b>0.2</b> Dans une <b>deuxième cellule</b>, fabriquez l’image de travail. Elle est construite avec <b>des tranches</b>, exactement comme au cours : on part d’un tableau rempli de 0 et on peint des rectangles.</div>
+<pre class="code" data-lang="python">img = np.zeros((60, 100, 3), dtype=np.uint8)   # 60 lignes, 100 colonnes, 3 canaux, remplis de 0
+img[0:60, 0:100] = (235, 190, 120)             # le ciel (B, V, R)
+img[45:60, 0:100] = (85, 170, 91)              # l'herbe : lignes 45 à 59
+img[10:20, 80:90] = (77, 216, 255)             # le soleil : un carré jaune
+img[25:45, 25:60] = (59, 71, 201)              # le mur de la maison
+img[18:25, 22:63] = (42, 42, 59)               # le toit
+img[30:38, 30:38] = (184, 231, 246)            # une fenêtre
+img[35:45, 45:53] = (38, 68, 106)              # la porte</pre>
+<p><b>Ce que fait ce code.</b> <code>np.zeros((60, 100, 3), dtype=np.uint8)</code> fabrique un tableau de 60 lignes, 100 colonnes et 3 canaux, rempli de <b>0</b> (comme <code>np.ones</code> vu en cours, mais avec des 0). <code>dtype=np.uint8</code> précise le type des nombres : des <code>uint8</code>, de 0 à 255. Chaque ligne suivante écrit un triplet <b>(B, V, R)</b> dans une zone découpée avec des tranches.</p>
+<div class="step-tp"><b>0.3</b> Affichez l’image. <b>Cette cellule vous servira à chaque fois que vous voudrez voir une image couleur.</b></div>
+<pre class="code" data-lang="python">plt.imshow(cv2.cvtColor(img, cv2.COLOR_BGR2RGB))
+plt.show()</pre>
+<p><b>Ce que fait ce code.</b> <code>plt.imshow</code> prépare l’image et <code>plt.show()</code> l’affiche. matplotlib attend les canaux dans l’ordre <b>RVB</b>, alors qu’OpenCV les range en <b>BVR</b> : <code>cv2.cvtColor(img, cv2.COLOR_BGR2RGB)</code> remet les canaux dans l’ordre attendu (c’est le même <code>cvtColor</code> que « BGR2GRAY » du cours, avec un autre code de conversion).</p>
+<p>Vous devez voir une maison rouge sous un ciel bleu, avec un soleil jaune carré. Si ce n’est pas le cas, consultez l’aide en bas de page.</p>
+
+<h2 id="p1">Partie 1 · Lire des pixels <span class="dur">10 min</span></h2>
+<div class="step-tp"><b>1.1</b> Affichez les caractéristiques de l’image et trois de ses pixels. Les crochets donnent la <b>ligne</b> puis la <b>colonne</b>, en comptant depuis 0.</div>
+<pre class="code" data-lang="python">print(img.shape)
+print(img.dtype)
+print(img[5, 5])
+print(img[40, 28])
+print(img[15, 85])</pre>
+<div class="step-tp"><b>1.2</b> Recopiez dans le tableau les trois valeurs de chaque pixel, dans l’ordre <b>B, V, R</b>. Indiquez ensuite la couleur correspondante (ciel, mur de la maison, soleil).</div>
+<div class="tw"><table class="tbl" data-table="p1" data-title="Partie 1 · pixels lus">
+  <tr><th>Pixel (ligne, colonne)</th><th>B</th><th>V</th><th>R</th><th>Couleur</th></tr>
+  <tr><td class="num">(5, 5)</td><td data-in></td><td data-in></td><td data-in></td><td data-in></td></tr>
+  <tr><td class="num">(40, 28)</td><td data-in></td><td data-in></td><td data-in></td><td data-in></td></tr>
+  <tr><td class="num">(15, 85)</td><td data-in></td><td data-in></td><td data-in></td><td data-in></td></tr>
+</table></div>
+<div class="step-tp"><b>1.3</b> Essayez de lire un pixel qui <b>n’existe pas</b>. Cette cellule va <b>afficher une erreur</b> : c’est voulu.</div>
+<pre class="code" data-lang="python">print(img[60, 0])</pre>
+<p><b>Questions</b></p>
+<ol>
+  <li data-q="p1_q1">Quelle est la <code>shape</code> de l’image ? Combien de lignes, de colonnes, de canaux ? Quel est le type des nombres, et que veut dire ce nom ?</li>
+  <li data-q="p1_q2">À partir de ses trois valeurs B, V, R, quelle couleur le pixel (15, 85) a-t-il ? Justifiez en citant les canaux élevés et faibles.</li>
+  <li data-q="p1_q3">Avec la formule du cours <b>H × L × c</b>, combien d’octets l’image occupe-t-elle ?</li>
+  <li data-q="p1_q4">Quel message d’erreur obtenez-vous avec <code>img[60, 0]</code> ? Quel est le numéro de la dernière ligne valide, et pourquoi ?</li>
+</ol>
+
+<h2 id="p2">Partie 2 · Modifier des pixels <span class="dur">15 min</span></h2>
+<div class="step-tp"><b>2.1</b> Modifiez l’image en écrivant dans des zones découpées, puis affichez-la.</div>
+<pre class="code" data-lang="python">img[0:10, 0:100] = 0                  # les 10 premières lignes deviennent noires
+img[50:55, 10:40] = (0, 0, 255)       # un rectangle : lignes 50 à 54, colonnes 10 à 39
+plt.imshow(cv2.cvtColor(img, cv2.COLOR_BGR2RGB))
+plt.show()</pre>
+<p>Rappel : la fin d’une tranche est <b>exclue</b>, et <code>0:100</code> sur les colonnes désigne toute la largeur.</p>
+<div class="step-tp"><b>2.2 · À vous</b> Écrivez, dans une nouvelle cellule, une ligne qui peint en <b>vert pur</b> un rectangle allant des lignes 40 à 54 et des colonnes 70 à 89, puis affichez l’image. Remplacez les trois points d’interrogation par les bonnes valeurs :</div>
+<pre class="code" data-lang="python">img[40:55, 70:90] = (?, ?, ?)         # à compléter
+plt.imshow(cv2.cvtColor(img, cv2.COLOR_BGR2RGB))
+plt.show()</pre>
+<div class="step-tp"><b>2.3</b> <b>Prédisez</b> d’abord, puis exécutez : que fait cette ligne ? Imaginez le résultat avant de regarder l’image.</div>
+<pre class="code" data-lang="python">img[0:60, 50:55] = 255
+plt.imshow(cv2.cvtColor(img, cv2.COLOR_BGR2RGB))
+plt.show()</pre>
+<div class="callout"><b>Important.</b> Ces lignes ont <b>modifié</b> l’image <code>img</code> elle-même. Pour la suite, <b>revenez à l’image d’origine</b> en ré-exécutant la cellule <b>0.2</b> (celle qui fabrique l’image).</div>
+<p><b>Questions</b></p>
+<ol>
+  <li data-q="p2_q1">Pourquoi le triplet <code>(0, 0, 255)</code> donne-t-il un rectangle <b>rouge</b> et non bleu ?</li>
+  <li data-q="p2_q2">Écrivez la ligne complète qui peint le rectangle en vert pur (avec les bons nombres).</li>
+  <li data-q="p2_q3">Qu’avez-vous prédit pour <code>img[0:60, 50:55] = 255</code>, et qu’avez-vous observé ? Combien de colonnes sont modifiées ?</li>
+</ol>
+
+<h2 id="p3">Partie 3 · Modifier toute l’image <span class="dur">20 min</span></h2>
+<div class="callout">Avant de commencer : <b>ré-exécutez la cellule 0.2</b> pour retrouver l’image d’origine. Un calcul sur l’image entière s’applique à <b>tous les pixels à la fois</b>.</div>
+<div class="step-tp"><b>3.1 · Négatif et niveau de gris.</b></div>
+<pre class="code" data-lang="python">negatif = 255 - img
+plt.imshow(cv2.cvtColor(negatif, cv2.COLOR_BGR2RGB))
+plt.show()
+
+gris = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+plt.imshow(gris, cmap="gray")
+plt.show()
+
+print("soleil :", img[15, 85], "-> négatif", negatif[15, 85], "-> gris", gris[15, 85])
+print("mur    :", img[40, 28], "-> négatif", negatif[40, 28], "-> gris", gris[40, 28])</pre>
+<p><b>Ce que fait ce code.</b> <code>255 - img</code> calcule le <b>négatif</b> (chaque valeur <i>p</i> devient 255 − <i>p</i>), comme au cours. <code>cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)</code> convertit en niveaux de gris. Une image grise n’a qu’un canal : on l’affiche avec <code>cmap="gray"</code>, qui dit à matplotlib d’utiliser une échelle de gris (sans cela il inventerait des couleurs) ; il n’y a plus de conversion BVR à faire. Les deux <code>print</code> affichent plusieurs valeurs d’un coup, séparées par des virgules.</p>
+<div class="tw"><table class="tbl" data-table="p3a" data-title="Partie 3 · négatif et niveau de gris">
+  <tr><th>Pixel</th><th>Valeurs dans img (B, V, R)</th><th>Négatif (B, V, R)</th><th>Niveau de gris</th></tr>
+  <tr><td>Soleil (15, 85)</td><td class="num">77, 216, 255</td><td data-in></td><td data-in></td></tr>
+  <tr><td>Mur (40, 28)</td><td class="num">59, 71, 201</td><td data-in></td><td data-in></td></tr>
+</table></div>
+<div class="step-tp"><b>3.2 · Seuillage.</b> On affiche l’image en noir et blanc, puis on regarde quatre pixels.</div>
+<pre class="code" data-lang="python">noirblanc = (gris &gt; 128) * 255
+plt.imshow(noirblanc, cmap="gray")
+plt.show()
+
+print(gris[5, 5], gris[15, 85], gris[40, 28], gris[20, 40])</pre>
+<p><b>Ce que fait ce code.</b> <code>gris &gt; 128</code> compare chaque pixel au seuil et donne vrai ou faux ; multiplier par 255 transforme vrai en 255 (blanc) et faux en 0 (noir). Le dernier <code>print</code> affiche le niveau de gris du ciel, du soleil, du mur et du toit. Recopiez ces quatre nombres dans la colonne « Gris », puis <b>à la main</b>, avec la règle « blanc (255) si le gris dépasse le seuil, noir (0) sinon », complétez les trois colonnes de seuils.</p>
+<div class="tw"><table class="tbl" data-table="p3b" data-title="Partie 3 · seuillage">
+  <tr><th>Pixel</th><th>Gris</th><th>Seuil 100 : 0 ou 255 ?</th><th>Seuil 150 : 0 ou 255 ?</th><th>Seuil 200 : 0 ou 255 ?</th></tr>
+  <tr><td>Ciel (5, 5)</td><td data-in></td><td data-in></td><td data-in></td><td data-in></td></tr>
+  <tr><td>Soleil (15, 85)</td><td data-in></td><td data-in></td><td data-in></td><td data-in></td></tr>
+  <tr><td>Mur (40, 28)</td><td data-in></td><td data-in></td><td data-in></td><td data-in></td></tr>
+  <tr><td>Toit (20, 40)</td><td data-in></td><td data-in></td><td data-in></td><td data-in></td></tr>
+</table></div>
+<p>Pour vérifier, remplacez <code>128</code> par <code>100</code>, puis <code>150</code>, puis <code>200</code> dans le bloc ci-dessus, ré-exécutez-le et regardez quelles zones deviennent blanches.</p>
+<div class="step-tp"><b>3.3 · Le piège du débordement.</b> On veut éclaircir l’image de 100, de <b>deux façons</b>. Comparez.</div>
+<pre class="code" data-lang="python">mauvais = img + 100
+bon = cv2.convertScaleAbs(img, alpha=1, beta=100)
+
+plt.imshow(cv2.cvtColor(mauvais, cv2.COLOR_BGR2RGB))
+plt.show()
+plt.imshow(cv2.cvtColor(bon, cv2.COLOR_BGR2RGB))
+plt.show()
+
+print("soleil avant :", img[15, 85])
+print("img + 100    :", mauvais[15, 85])
+print("saturé       :", bon[15, 85])</pre>
+<p><b>Ce que fait ce code.</b> <code>img + 100</code> calcule directement en <code>uint8</code> : un résultat qui dépasse 255 <b>déborde</b>. <code>cv2.convertScaleAbs(img, alpha=1, beta=100)</code> calcule <code>alpha × pixel + beta</code> avec assez de place, puis limite le résultat à 255 (<b>saturation</b>), comme au cours.</p>
+<div class="tw"><table class="tbl" data-table="p3c" data-title="Partie 3 · débordement et saturation">
+  <tr><th>Canal du pixel du soleil</th><th class="num">Avant</th><th>img + 100</th><th>convertScaleAbs</th></tr>
+  <tr><td>B</td><td class="num">77</td><td data-in></td><td data-in></td></tr>
+  <tr><td>V</td><td class="num">216</td><td data-in></td><td data-in></td></tr>
+  <tr><td>R</td><td class="num">255</td><td data-in></td><td data-in></td></tr>
+</table></div>
+<p><b>Questions</b></p>
+<ol>
+  <li data-q="p3_q1">Vérifiez à la main le négatif du pixel du soleil (255 − 77, 255 − 216, 255 − 255). Quelle couleur obtient-on, et pourquoi est-ce cohérent avec le soleil jaune ?</li>
+  <li data-q="p3_q2">Calculez à la main le niveau de gris du pixel du mur avec <code>G = 0,299 × R + 0,587 × V + 0,114 × B</code>, en partant de (B, V, R) = (59, 71, 201). Comparez avec le résultat de <code>cvtColor</code>.</li>
+  <li data-q="p3_q3">Quand le seuil augmente, que devient le nombre de pixels blancs ? Expliquez avec vos trois colonnes.</li>
+  <li data-q="p3_q4">Pour <code>img + 100</code>, expliquez les valeurs obtenues pour V et R avec « résultat mod 256 » (216 + 100 = 316, 255 + 100 = 355). Que donne la saturation, et laquelle des deux versions est correcte ?</li>
+</ol>
+
+<h2 id="p4">Partie 4 · Le flou <span class="dur">25 min</span></h2>
+<div class="step-tp"><b>4.1 · Le calcul du cours, vérifié.</b> On reprend le voisinage 3 × 3 du cours : un pixel bruité à 200 entouré de valeurs autour de 50. Collez et exécutez :</div>
+<pre class="code" data-lang="python">voisinage = np.array([[52, 55, 61], [49, 200, 58], [50, 53, 57]], dtype=np.uint8)
+
+flou = cv2.blur(voisinage, (3, 3))
+print(flou[1, 1])
+
+noyau = np.array([[1, 2, 1], [2, 4, 2], [1, 2, 1]]) / 16
+centre = cv2.filter2D(voisinage, -1, noyau)
+print(centre[1, 1])
+
+tout1 = cv2.filter2D(voisinage, -1, np.ones((3, 3)))
+print(tout1[1, 1])</pre>
+<p><b>Ce que fait ce code.</b> <code>np.array([[…], […], […]], dtype=np.uint8)</code> fabrique un tableau de 3 lignes et 3 colonnes, avec des nombres de type <code>uint8</code>. Les trois résultats sont lus à la position <code>[1, 1]</code> : la ligne 1, colonne 1, c’est le <b>pixel central</b>. Le premier est le flou moyenneur (poids 1/9). Le deuxième utilise le noyau « centre renforcé » 1 2 1 / 2 4 2 / 1 2 1, divisé par 16. Le troisième utilise un noyau dont les 9 poids valent 1 (sans diviser).</p>
+<p>Avant d’exécuter, <b>calculez à la main</b> les deux premiers résultats avec les valeurs du voisinage (moyenne des 9 valeurs ; somme pondérée divisée par 16), puis comparez avec ce qu’affiche le code.</p>
+<div class="tw"><table class="tbl" data-table="p4a" data-title="Partie 4 · voisinage du cours">
+  <tr><th>Noyau</th><th>Somme des poids</th><th>Résultat à la main</th><th>Résultat du code</th></tr>
+  <tr><td>moyenne 3 × 3 (poids 1/9)</td><td data-in></td><td data-in></td><td data-in></td></tr>
+  <tr><td>centre renforcé (÷ 16)</td><td data-in></td><td data-in></td><td data-in></td></tr>
+  <tr><td>tous les poids égaux à 1</td><td data-in></td><td class="num">—</td><td data-in></td></tr>
+</table></div>
+<div class="step-tp"><b>4.2 · Flouter une image bruitée.</b> <b>Ré-exécutez d’abord la cellule 0.2</b> pour retrouver l’image d’origine. Ajoutez ensuite quatre pixels « de bruit » (deux blancs, deux noirs), puis floutez.</div>
+<pre class="code" data-lang="python">img[8, 10] = (255, 255, 255)
+img[14, 40] = (0, 0, 0)
+img[30, 70] = (255, 255, 255)
+img[52, 60] = (0, 0, 0)
+
+flou3 = cv2.blur(img, (3, 3))
+flou9 = cv2.blur(img, (9, 9))
+
+plt.imshow(cv2.cvtColor(img, cv2.COLOR_BGR2RGB))
+plt.show()
+plt.imshow(cv2.cvtColor(flou3, cv2.COLOR_BGR2RGB))
+plt.show()
+plt.imshow(cv2.cvtColor(flou9, cv2.COLOR_BGR2RGB))
+plt.show()
+
+print("pixel (8, 10)  :", img[8, 10], flou3[8, 10], flou9[8, 10])
+print("pixel (52, 60) :", img[52, 60], flou3[52, 60], flou9[52, 60])</pre>
+<p><b>Ce que fait ce code.</b> Les quatre premières lignes posent des pixels isolés très clairs ou très sombres, comme du bruit. <code>cv2.blur(img, (3, 3))</code> et <code>cv2.blur(img, (9, 9))</code> floutent avec un noyau 3 × 3 et un noyau 9 × 9. Les <code>print</code> affichent, pour deux pixels de bruit : la valeur d’origine, puis après le flou 3 × 3, puis après le flou 9 × 9.</p>
+<div class="tw"><table class="tbl" data-table="p4b" data-title="Partie 4 · pixels de bruit">
+  <tr><th>Pixel</th><th>Avant (B, V, R)</th><th>Flou 3 × 3</th><th>Flou 9 × 9</th></tr>
+  <tr><td class="num">(8, 10), blanc dans le ciel</td><td data-in></td><td data-in></td><td data-in></td></tr>
+  <tr><td class="num">(52, 60), noir dans l’herbe</td><td data-in></td><td data-in></td><td data-in></td></tr>
+</table></div>
+<div class="step-tp"><b>4.3 · Le flou, écrit avec un noyau.</b> Le cours a montré que <code>blur</code> est la convolution par un noyau dont tous les poids valent <b>1/n²</b>. Vérifions sur l’image bruitée.</div>
+<pre class="code" data-lang="python">a = cv2.filter2D(img, -1, np.ones((5, 5)) / 25)
+b = cv2.blur(img, (5, 5))
+print(a[8, 10], b[8, 10])</pre>
+<p><b>Questions</b></p>
+<ol>
+  <li data-q="p4_q1">Dans le voisinage du cours, le pixel central vaut 200. Pourquoi la moyenne donne-t-elle 71 ? Pourquoi le noyau « centre renforcé » donne-t-il un résultat plus élevé (91) ?</li>
+  <li data-q="p4_q2">Pour le noyau « tous les poids égaux à 1 », quelle est la somme des poids ? Utilisez la propriété du cours pour expliquer pourquoi le résultat est 255.</li>
+  <li data-q="p4_q3">Vérifiez à la main le résultat du flou 3 × 3 pour le pixel (8, 10) : ses 8 voisins valent (235, 190, 120) et lui-même (255, 255, 255). Calculez la moyenne des 9 valeurs pour le canal B : <code>(8 × 235 + 255) ÷ 9</code>.</li>
+  <li data-q="p4_q4">Comparez les images floutées en 3 × 3 et en 9 × 9. Dans quel cas le pixel de bruit disparaît-il mieux ? Quel est l’inconvénient d’un noyau plus grand (regardez les bords de la maison) ?</li>
+  <li data-q="p4_q5">Que constatez-vous en comparant <code>filter2D</code> avec <code>np.ones((5, 5)) / 25</code> et <code>blur(…, (5, 5))</code> ? Que concluez-vous ?</li>
+</ol>
+
+<h2 id="p5">Partie 5 · Bonus : avec votre propre photo <span class="dur">10 min</span></h2>
+<p>Ce bonus est facultatif. Choisissez une photo sur votre appareil.</p>
+<ul>
+  <li><b>Sur Colab</b> : ouvrez le panneau <b>Fichiers</b> (icône dossier, à gauche), puis faites glisser votre photo dedans.</li>
+  <li><b>Sur votre PC</b> : placez la photo dans le même dossier que votre notebook.</li>
+</ul>
+<p>Puis, avec le nom de votre fichier à la place de <code>ma_photo.jpg</code> :</p>
+<pre class="code" data-lang="python">photo = cv2.imread("ma_photo.jpg")
+print(photo.shape)
+
+plt.imshow(photo)
+plt.show()
+plt.imshow(cv2.cvtColor(photo, cv2.COLOR_BGR2RGB))
+plt.show()
+
+flou = cv2.blur(photo, (15, 15))
+plt.imshow(cv2.cvtColor(flou, cv2.COLOR_BGR2RGB))
+plt.show()</pre>
+<ol>
+  <li data-q="p5_q1">Quelle est la <code>shape</code> de votre photo ? Calculez le nombre d’octets qu’elle occupe avec la formule H × L × c.</li>
+  <li data-q="p5_q2">Quelle différence voyez-vous entre les deux premiers affichages ? Expliquez avec l’ordre des canaux d’OpenCV, puis dites ce que fait <code>COLOR_BGR2RGB</code>.</li>
+  <li data-q="p5_q3">Quel effet un flou 15 × 15 a-t-il sur votre photo ? Par quel nombre de voisins chaque pixel est-il remplacé ?</li>
+</ol>
+
+<h2 id="envoi">Envoyer le compte rendu</h2>
+<div class="callout">Votre compte rendu est <b>un seul fichier</b> : l’export JSON de cette page. Il contient vos informations, vos tableaux et vos réponses.</div>
+<div class="stepline"><b class="num">1</b><div><b>Vérifiez</b> que toutes les cellules de votre notebook s’exécutent sans erreur (hors l’erreur volontaire du 1.3). Cochez ensuite :
+  <label class="chk"><input type="checkbox" data-k="code_ok"> J’ai exécuté et testé tous les blocs de code de ce TP</label></div></div>
+<div class="stepline"><b class="num">2</b><div><b>Exportez</b> votre compte rendu. Le fichier <code>TP1_NOM_Prenom.json</code> contient vos informations, les tableaux, vos réponses et l’état de la case à cocher.
+  <div class="btns"><button class="btn" id="btn-export" type="button">Exporter mon compte rendu (JSON)</button><button class="btn sec" id="btn-copy" type="button">Copier le JSON</button></div>
+  <div id="export-msg" class="msg" role="status"></div></div></div>
+<div class="stepline"><b class="num">3</b><div><b>Envoyez</b> ce fichier comme indiqué par votre enseignant.</div></div>
+<div class="warn" style="margin-top:16px"><b>Reprendre un travail plus tard</b><br>Sur le même ordinateur, la page se souvient de tout. Sur un autre ordinateur, importez votre JSON : <label class="btn sec" style="cursor:pointer;margin-left:6px">Importer un JSON<input id="file-import" type="file" accept=".json,application/json" style="display:none"></label> <button class="btn sec" id="btn-reset" type="button" style="margin-left:6px">Tout effacer</button></div>
+<div class="savebar"><span id="save-status">Brouillon enregistré dans ce navigateur.</span><b id="progress"></b></div>
+
+<h2 id="aide">Aide</h2>
+<details><summary><code>NameError: name 'img' is not defined</code> (ou <code>'np'</code>, <code>'cv2'</code>, <code>'plt'</code>)</summary><div>La cellule qui crée ce nom n’a pas été exécutée, ou la session a redémarré. Exécutez de nouveau, <b>dans l’ordre</b>, la cellule 0.1 (les trois <code>import</code>) puis la cellule 0.2 (qui fabrique l’image).</div></details>
+<details><summary><code>ModuleNotFoundError: No module named 'cv2'</code></summary><div>OpenCV n’est pas installé dans l’environnement que vous utilisez. Sur PC, relancez <code>pip install opencv-python numpy matplotlib notebook</code> dans le terminal, <b>puis relancez</b> <code>jupyter notebook</code>. Sur Colab, ce message ne devrait pas apparaître : choisissez « Exécution → Redémarrer la session » et recommencez.</div></details>
+<details><summary><code>pip</code> ou <code>python</code> « n’est pas reconnu »</summary><div>Sous Windows, Python n’a pas été ajouté au PATH. Réinstallez-le en cochant « Add python.exe to PATH », ou essayez <code>py -m pip install …</code> et <code>py -m notebook</code>. Sous macOS ou Linux, utilisez <code>python3</code> et <code>pip3</code>.</div></details>
+<details><summary>Aucune image ne s’affiche</summary><div>Vérifiez que la cellule contient bien <code>plt.show()</code> à la fin, et qu’aucune erreur n’est affichée. Sur PC, assurez-vous d’avoir lancé <code>jupyter notebook</code> et non un simple script.</div></details>
+<details><summary>Les couleurs de l’image sont bizarres (le ciel est orange, la maison bleue)</summary><div>Vous avez affiché une image OpenCV sans la convertir : matplotlib attend RVB et OpenCV range en BVR. Utilisez <code>plt.imshow(cv2.cvtColor(img, cv2.COLOR_BGR2RGB))</code>. Pour une image <b>grise</b>, utilisez <code>plt.imshow(gris, cmap="gray")</code>.</div></details>
+<details><summary>Mon image est déjà modifiée avant que j’aie commencé la partie 3 ou 4</summary><div>Les parties 2 et 4 modifient <code>img</code> directement. Ré-exécutez la cellule <b>0.2</b> pour retrouver l’image d’origine, comme indiqué au début des parties 3 et 4.</div></details>
+<details><summary><code>SyntaxError</code> après avoir collé le code</summary><div>Vérifiez que vous avez remplacé les <code>?</code> du 2.2 par des nombres, et que les parenthèses et les guillemets sont bien fermés.</div></details>
+</article>
+</div>
+<script src="../assets/doc.js"></script>
+<script src="../assets/tp.js"></script>
+</body>
+</html>
